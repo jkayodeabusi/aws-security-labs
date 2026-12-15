@@ -1,0 +1,24 @@
+# Copy to terraform.tfvars and edit. Everything here has a safe default.
+region   = "us-east-1"
+az_count = 2
+
+# Set false if this account and region already has a VPC IPAM
+enable_ipam = true
+
+# The before/after: true builds Halcyon's OLD NAT design
+legacy_open_egress = false
+
+# Break it: remove the bedrock-agent-runtime endpoint and watch the assistant go dark
+break_remove_agent_endpoint = false
+
+# Optional parts (extra cost, see COST.md)
+enable_partner_privatelink = false
+enable_traffic_mirroring   = false
+
+# Account/region-wide switches: use a sandbox account
+enable_vpc_block_public_access    = false
+enable_bedrock_invocation_logging = false
+
+# Models: a plain ID stays in-region; a "us."/"eu." inference profile may process prompts in other regions
+generation_model_id = "amazon.nova-lite-v1:0"
+embedding_model_id  = "amazon.titan-embed-text-v2:0"

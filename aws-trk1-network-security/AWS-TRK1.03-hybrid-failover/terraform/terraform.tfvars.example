@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars and change what you need. Defaults are the cheapest complete run.
+region = "us-east-1"
+
+# Direct Connect gateway + association with the transit gateway (exhibit A). A billed attachment; 10-20 min each way.
+enable_dx_resources = false
+
+# Route 53 Profile + RAM share (exhibit F). About $0.75 an hour.
+enable_profile = true
+# profile_share_principal = "111122223333"   # or an Organization ARN
+
+# Archive copy in S3 (always cheap) and the Knowledge Base on it (needs Bedrock model quota).
+enable_archive_sync = true
+enable_archive_kb   = false

@@ -1,0 +1,48 @@
+# Checks every lab without touching AWS: terraform fmt + validate (no credentials, no backend),
+# Python syntax, and a scan for 12-digit AWS account IDs in shipped files.
+name: lab-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab:
+          - aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access
+          - aws-trk1-network-security/AWS-TRK1.02-multi-account-networking
+          - aws-trk1-network-security/AWS-TRK1.03-hybrid-failover
+          - aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge
+          - aws-trk1-network-security/AWS-TRK1.05-ai-api-protection
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: fmt
+        run: terraform -chdir=${{ matrix.lab }}/terraform fmt -check -recursive
+      - name: validate
+        run: |
+          terraform -chdir=${{ matrix.lab }}/terraform init -backend=false -input=false
+          terraform -chdir=${{ matrix.lab }}/terraform validate
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: compile
+        run: python -m compileall -q aws-trk1-network-security
+  no-account-ids:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: scan
+        run: |
+          if grep -rEn --exclude-dir=.git --exclude-dir=.terraform --exclude=.terraform.lock.hcl '(^|[^0-9A-Za-z])[0-9]{12}([^0-9A-Za-z]|$)' . | grep -viE 'arn:aws:iam::aws:|0{12}|123456789012|111122223333|example'; then
+            echo "Possible AWS account ID above: remove it before pushing."; exit 1
+          fi

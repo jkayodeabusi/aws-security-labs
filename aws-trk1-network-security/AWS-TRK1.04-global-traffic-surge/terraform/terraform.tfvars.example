@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars. Defaults: both Regions, DNSSEC on, Global Accelerator and the monitors off.
+# zone_name               = "hailwatch.yourdomain.com"   # a domain you own makes the zone public (set NS + DS at the registrar)
+enable_second_region      = true
+enable_dnssec             = true
+enable_global_accelerator = false   # $0.025/hour + data transfer premium
+enable_internet_monitor   = false
+enable_network_monitor    = false   # needs enable_second_region
+
+# Stress test and scenarios (leave false/0 to deploy)
+fail_region_a       = false
+slow_backend_ms     = 0
+partner_path_broken = false

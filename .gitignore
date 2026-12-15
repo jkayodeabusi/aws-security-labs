@@ -1,0 +1,14 @@
+**/.terraform/
+**/.terraform.lock.hcl.bak
+**/.build/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+__pycache__/
+
+# Lab evidence holds account-specific IDs
+evidence/
+tfplan
+*.log

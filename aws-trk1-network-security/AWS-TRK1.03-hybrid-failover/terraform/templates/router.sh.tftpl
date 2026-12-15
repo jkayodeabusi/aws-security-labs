@@ -1,0 +1,184 @@
+#!/bin/bash
+# Halcyon data-centre router (simulated). Built by Terraform; every value below comes from the VPN connection.
+#   strongSwan (IKEv2, route-based, XFRM interfaces xfrm1 + xfrm2) · FRR bgpd (AS ${dc_asn}) · dnsmasq
+#   (halcyon.internal) · the claims archive on :8080
+set -euxo pipefail
+exec > >(tee -a /var/log/halcyon-router.log) 2>&1
+
+# The public IP is attached before boot, but wait for the internet anyway.
+for i in $(seq 1 60); do curl -s --max-time 3 -o /dev/null http://archive.ubuntu.com && break; sleep 5; done
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -y -q charon-systemd strongswan-swanctl frr dnsmasq bind9-dnsutils python3 iptables
+
+ETH=$(ip route show default | awk '{print $5; exit}')
+
+# ---------------------------------------------------------------- the archive
+mkdir -p /srv/archive
+%{ for path, b64 in archive_files ~}
+mkdir -p "$(dirname /srv/archive/${path})"
+echo '${b64}' | base64 -d > "/srv/archive/${path}"
+%{ endfor ~}
+cat > /etc/systemd/system/halcyon-archive.service <<UNIT
+[Unit]
+Description=Halcyon claims archive (simulated mainframe front end)
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind ${router_ip} --directory /srv/archive
+Restart=always
+DynamicUser=yes
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# ---------------------------------------------------------------- tunnels (XFRM interfaces)
+cat > /usr/local/sbin/halcyon-tunnels.sh <<TUN
+#!/bin/bash
+# xfrm1 = tunnel 1 (preferred), xfrm2 = tunnel 2 (backup). Inside addresses from the VPN connection.
+ip link show xfrm1 >/dev/null 2>&1 || ip link add xfrm1 type xfrm dev $ETH if_id 1
+ip link show xfrm2 >/dev/null 2>&1 || ip link add xfrm2 type xfrm dev $ETH if_id 2
+ip addr replace ${t1_cgw}/30 dev xfrm1
+ip addr replace ${t2_cgw}/30 dev xfrm2
+ip link set xfrm1 up mtu 1399
+ip link set xfrm2 up mtu 1399
+TUN
+chmod +x /usr/local/sbin/halcyon-tunnels.sh
+cat > /etc/systemd/system/halcyon-tunnels.service <<UNIT
+[Unit]
+Description=Halcyon VPN tunnel interfaces
+Before=strongswan.service frr.service
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/halcyon-tunnels.sh
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat > /etc/strongswan.d/zz-halcyon.conf <<'CONF'
+charon-systemd {
+  install_routes = no
+}
+charon {
+  install_routes = no
+}
+CONF
+
+cat > /etc/swanctl/conf.d/halcyon.conf <<CONF
+connections {
+%{ for n, t in { "1" = { out = t1_outside, psk = psk1 }, "2" = { out = t2_outside, psk = psk2 } } ~}
+  aws${n} {
+    version = 2
+    local_addrs = ${router_ip}
+    remote_addrs = ${t.out}
+    proposals = aes128-sha256-modp2048
+    rekey_time = 7h
+    dpd_delay = 10s
+    keyingtries = 0
+    local {
+      auth = psk
+      id = ${eip}
+    }
+    remote {
+      auth = psk
+      id = ${t.out}
+    }
+    children {
+      aws${n} {
+        local_ts = 0.0.0.0/0
+        remote_ts = 0.0.0.0/0
+        if_id_in = ${n}
+        if_id_out = ${n}
+        esp_proposals = aes128-sha256-modp2048
+        rekey_time = 50m
+        start_action = start
+        dpd_action = restart
+        close_action = start
+      }
+    }
+  }
+%{ endfor ~}
+}
+secrets {
+  ike-1 {
+    id-1 = ${eip}
+    id-2 = ${t1_outside}
+    secret = "${psk1}"
+  }
+  ike-2 {
+    id-1 = ${eip}
+    id-2 = ${t2_outside}
+    secret = "${psk2}"
+  }
+}
+CONF
+chmod 600 /etc/swanctl/conf.d/halcyon.conf
+
+# ---------------------------------------------------------------- BGP
+sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons
+cat > /etc/frr/frr.conf <<CONF
+frr defaults traditional
+hostname halcyon-dc-router
+log syslog informational
+!
+! Traffic this router sends towards AWS uses its LAN address, not the tunnel's link-local address.
+route-map SET-SRC permit 10
+ set src ${router_ip}
+exit
+ip protocol bgp route-map SET-SRC
+!
+router bgp ${dc_asn}
+ bgp router-id ${router_ip}
+ no bgp ebgp-requires-policy
+ no bgp network import-check
+ neighbor ${t1_aws} remote-as ${tgw_asn}
+ neighbor ${t1_aws} description aws-tunnel-1
+ neighbor ${t1_aws} timers 10 30
+ neighbor ${t2_aws} remote-as ${tgw_asn}
+ neighbor ${t2_aws} description aws-tunnel-2
+ neighbor ${t2_aws} timers 10 30
+ !
+ address-family ipv4 unicast
+  network ${dc_cidr}
+  neighbor ${t1_aws} route-map TUNNEL1-IN in
+  neighbor ${t2_aws} route-map TUNNEL2-OUT out
+ exit-address-family
+exit
+!
+! Return path: prefer what tunnel 1 learns.
+route-map TUNNEL1-IN permit 10
+ set local-preference 200
+exit
+! Forward path: a longer AS path on tunnel 2, so AWS prefers tunnel 1.
+route-map TUNNEL2-OUT permit 10
+ set as-path prepend ${dc_asn} ${dc_asn} ${dc_asn}
+exit
+!
+CONF
+chown frr:frr /etc/frr/frr.conf
+
+# ---------------------------------------------------------------- DNS (halcyon.internal)
+cat > /etc/dnsmasq.d/halcyon.conf <<CONF
+bind-interfaces
+listen-address=${router_ip}
+no-resolv
+server=169.254.169.253
+address=/archive.halcyon.internal/${router_ip}
+address=/mainframe.halcyon.internal/${router_ip}
+%{ for ip in inbound_ips ~}
+server=/aws.halcyon.internal/${ip}
+%{ endfor ~}
+log-queries
+log-facility=/var/log/dnsmasq.log
+CONF
+
+sysctl -w net.ipv4.ip_forward=1
+systemctl daemon-reload
+systemctl enable --now halcyon-tunnels.service
+systemctl enable halcyon-archive.service && systemctl restart halcyon-archive.service
+systemctl enable strongswan && systemctl restart strongswan
+systemctl enable frr && systemctl restart frr
+systemctl enable dnsmasq && systemctl restart dnsmasq
+echo "halcyon router ready"

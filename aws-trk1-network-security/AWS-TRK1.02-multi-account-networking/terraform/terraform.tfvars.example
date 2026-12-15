@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and edit. Everything here has a default.
+
+region      = "us-east-1"
+west_region = "us-west-2"
+
+# Share the Transit Gateway with your Organization or another account (optional):
+# share_principal = "arn:aws:organizations::111111111111:organization/o-xxxxxxxxxx"
+
+# --- BREAK IT: the day-one black hole
+# break_blackhole = true
+
+# --- options (cost: see COST.md)
+enable_service_connect = true
+
+# Cloud WAN (~$0.50/hour per edge, 20-30 minutes to create)
+# enable_cloud_wan = true
+# cloudwan_regions = ["us-east-1", "us-west-2", "eu-west-1"]   # the episode's three Regions
+# stress_mistag    = true                                       # STRESS TEST: dev VPC tagged prod
+
+# Network Flow Monitor (adds a NAT gateway to the claims VPC)
+# enable_flow_monitor = true

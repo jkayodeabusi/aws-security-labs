@@ -1,0 +1,43 @@
+# AWS Security Labs
+
+Hands-on labs for the **SecureTechWithJKA** AWS series. There are two tracks. Every episode solves one real business problem at a fictional company (most at the insurer *Halcyon Mutual*; some at other fictional companies, such as *HailWatch* and *ObttivityAI*), with AI and architecture built in. Every lab stands on its own. Each lab rebuilds the episode's solution in your own account with **Terraform**, and adds a **console click-through** that reaches the same end state.
+
+> ⚠️ **These labs create billable resources.** Read each lab's `COST.md`, set a budget alert, and run the teardown when you're done. Optional and costly parts sit behind `enable_*` switches that default to off. Switches that affect a whole account or region are marked ⚠️.
+
+## Track 1 · Networking and Security
+| ID | Episode | Lab | Status |
+|---|---|---|---|
+| AWS-TRK1.01 | [Securing an AWS Bedrock AI Workload Without Public Internet](aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/) | Terraform + console guide | Test-deployed 2026-12-13 (network checks pass; Bedrock answer not yet seen: account quota still 0 on 2026-12-14) |
+| AWS-TRK1.02 | [Connecting AWS Accounts and Regions Securely](aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/) | Terraform + console guide | Test-deployed 2026-12-14 (all modes pass: default 11/11, black hole 11/11, Cloud WAN 12/12, stress test 14/14, Dry Run, Flow Monitor 11/11 with flows captured); torn down |
+| AWS-TRK1.03 | [AWS Hybrid Connectivity with Failover](aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/) | Terraform + console guide (data centre simulated with strongSwan; Direct Connect as configuration) | Test-deployed 2026-12-14 (10/11; measured failover gap 46.1 s; Knowledge Base ingestion blocked by Bedrock quota); torn down |
+| AWS-TRK1.04 | [Scaling an AWS AI App for a 40x Traffic Surge](aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/) | Terraform (two Regions) + console guide | Test-deployed 2026-12-14 (8/8; Region failover Route 53 ≈50 s, Global Accelerator ≈60 s; the surge hit the account's Lambda concurrency limit); torn down |
+| AWS-TRK1.05 | [Protecting an AWS AI API from Bot Abuse and Data Exfiltration](aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/) | Terraform + console guide (Shield Advanced never enabled) | Test-deployed 2026-12-14 (Door 1 8/8, Door 2 6/6, exhibits A–K); torn down |
+
+**About the AI parts:** the test account had a Bedrock quota of 0 on 2026-12-14, so model answers in the evidence are labelled stand-ins or quota errors. The network paths, quotas, filters and alarms around the model were all tested for real. In your account, with a normal quota, the same scripts call the model.
+
+## Track 2 · DevOps and DevSecOps
+Coming after Block A of Track 1.
+
+## Every lab has the same shape
+```
+AWS-TRK1.xx-<name>/
+  README.md          the case, the services, deploy, prove it, before/after, break it, clean up
+  console-guide.md   the same build by hand
+  COST.md            what it costs, and the switches that add cost
+  terraform/         deploys exactly what the episode shows
+  app/               any code the solution runs
+  scripts/           verify.sh (prove it), teardown.sh, and the AI-teammate script
+  architecture/      solution report (md + interactive html), diagram, decision record (ADR), threat notes
+  data/              fictional sample data
+```
+
+## Repository checks
+`.github/workflows/terraform-checks.yml` runs on every push and pull request: `terraform fmt -check`, `terraform validate` for every lab, a Python compile check, and a scan that fails if a 12-digit AWS account ID is committed. Lab evidence (`evidence/`), state, plans, logs and `*.tfvars` are git-ignored, because they hold account-specific values.
+
+## Before you run a lab
+- Use a sandbox account, not production. Set an AWS Budgets alert first.
+- Check your service quotas (Bedrock model access and tokens per day, Lambda concurrent executions). New accounts can start with low limits, and AWS-TRK1.04 shows what a limit of 10 does to a surge.
+- Run each lab's `scripts/teardown.sh` the same day, and check the Billing console the next day.
+
+## Licence
+[MIT](LICENSE). Use, change and share the labs freely. You're responsible for what they cost in your own AWS account.

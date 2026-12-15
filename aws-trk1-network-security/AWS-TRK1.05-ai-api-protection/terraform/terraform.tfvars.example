@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars. Defaults: both doors on, GWLB option off, Shield Advanced never.
+enable_door2          = true    # Network Firewall endpoint ≈ $0.395/hour + NAT gateway + 2 transit gateway attachments
+enable_gwlb_appliance = false   # GWLB + endpoint + a stand-in appliance
+break_bypass          = false   # the stress test for Network Access Analyzer
+# rate_limit_per_ip        = 100
+# rate_limit_per_key       = 150
+# spend_alarm_usd_per_5min = 0.04
