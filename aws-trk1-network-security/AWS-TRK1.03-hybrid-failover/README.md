@@ -2,6 +2,9 @@
 
 **Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
 
+> [!NOTE]
+> **What the recorded test run didn't show.** Knowledge Base indexing of the archive and the model-written failover timeline: the test account's Bedrock quota was 0, so both returned 429. The archive sync over the link and the code-built timeline (every line citing its log entry) are complete. With Bedrock quota in your account, the same scripts produce them: check **Service Quotas → Amazon Bedrock → tokens per day** before you deploy.
+
 **Episode:** AWS Hybrid Connectivity with Failover
 **Track 1 · Networking and Security · Block A** · _Halcyon Mutual is fictional._
 

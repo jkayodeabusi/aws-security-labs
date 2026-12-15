@@ -2,6 +2,9 @@
 
 **Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
 
+> [!NOTE]
+> **What the recorded test run didn't show.** The model-written campaign report: the test account's Bedrock quota was 0. The campaign table from code is real, and the notebook's Bedrock call (throttled) proves the path through the firewall. With Bedrock quota in your account, the same scripts produce them: check **Service Quotas → Amazon Bedrock → tokens per day** before you deploy.
+
 **Episode:** Protecting an AWS AI API from Bot Abuse and Data Exfiltration
 **Track 1 · Networking and Security · Block A** · _ObttivityAI is a fictional company._
 

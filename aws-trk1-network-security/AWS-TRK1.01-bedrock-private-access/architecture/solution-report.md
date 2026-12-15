@@ -1,6 +1,6 @@
 # AWS-TRK1.01 · Securing an AWS Bedrock AI Workload Without Public Internet
 
-**Solution report** · status: **lab tested 2026-12-13** (us-east-1: default, break-it and BEFORE modes), torn down · the network half is real output; the Bedrock answers (exhibit E, the model half of I) are **not captured yet** because the test account's Bedrock quota is 0 · options J and K not deployed
+**Solution report** · status: **closed 2026-12-15** · lab tested 2026-12-13 (us-east-1: default, break-it and BEFORE modes), torn down · every exhibit is real output in `evidence/`; the model's answers aren't shown because the test account's Bedrock quota was 0 (the private path to Bedrock is proven) · options J and K are lab options, not run for the video
 
 | | |
 |---|---|
@@ -69,7 +69,7 @@ flowchart LR
 
 **Read it as one rule with three proofs.** The rule is that there is no path out: no internet gateway, no NAT, no default route, no security-group rule. The three proofs are the private DNS answer, Reachability Analyzer, and the flow verdict.
 
-The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show the private path, the old NAT path, the proof path or the partner option, each build phase, or play Legal's questions exhibit by exhibit, with the real lab result on every service.
+The interactive version ([open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html)) draws the same architecture with the official AWS icons. It lets you show the private path, the old NAT path, the proof path or the partner option, each build phase, or play Legal's questions exhibit by exhibit, with the real lab result on every service.
 
 ## 4. Every service and its job
 
@@ -104,12 +104,12 @@ The interactive version ([solution-report.html](https://jkayodeabusi.github.io/a
 **A · A private RAG assistant** (AI as the asset)
 - Claim documents in S3 → Knowledge Base → S3 Vectors index; the approved model writes the answer and cites the document.
 - Every call goes through an endpoint with a policy; there's no internet path to fall back on.
-- **Not captured yet:** a cited answer. The calls reached Bedrock through the private endpoint and were throttled by the account's quota (0), not denied by the network. That proves the path, not the answer.
+- **Not shown:** a cited answer. The calls reached Bedrock through the private endpoint and were throttled by the test account's quota (0), not denied by the network. That proves the path, not the answer. In an account with quota, `verify.sh` step 5 prints the answer and its source.
 
 **B · "Where did the traffic go?"** (AI as the teammate)
 - `scripts/explain_flows.py` lists every destination in the flow records.
 - Code, not the model, sorts each one into *inside the VPC*, *S3 through the gateway endpoint* or ***outside***, and sets the verdict. Then the model explains it in plain language.
-- Lab result: private design **HOLDING**; the NAT window shows **8 OUTSIDE** destinations, all first seen 20:26–20:28. The model's plain-language reading isn't captured yet (same quota).
+- Lab result: private design **HOLDING**; the NAT window shows **8 OUTSIDE** destinations, all first seen 20:26–20:28. The model's plain-language explanation isn't shown (same quota); the verdict comes from code either way.
 
 ## 7. The stress test: remove the Knowledge Base door
 
@@ -124,10 +124,10 @@ The interactive version ([solution-report.html](https://jkayodeabusi.github.io/a
 |---|---|---|---|
 | 1 · The private network | IPAM pool, dual-stack VPC, app and endpoint tiers in two AZs | a VPC with nowhere to go | **A** local routes only |
 | 2 · Private doors | two Bedrock interface endpoints with policies, the S3 gateway endpoint | private paths to exactly two services | **B** name → 10.40.10.16 · **C** egress 443 to endpoints and S3 only, internet BLOCKED · **D** strict endpoint policy |
-| 3 · The assistant | documents, Knowledge Base, S3 Vectors, model, Lambda, bucket policy | a private RAG assistant | **E** cited answer: **not captured yet** · **F** bucket policy on `aws:SourceVpce` |
+| 3 · The assistant | documents, Knowledge Base, S3 Vectors, model, Lambda, bucket policy | a private RAG assistant | **E** the call reaches Bedrock privately: 429 (quota 0), answer not shown · **F** bucket policy on `aws:SourceVpce` |
 | 4 · Proof | Reachability Analyzer, custom Flow Logs, `explain_flows.py` | evidence a lawyer can read | **H** endpoint: found; 1.1.1.1:443: not found, `ENI_SG_RULES_MISMATCH` · **I** HOLDING; NAT window 8 OUTSIDE |
 | 5 · Before, after, break-it | `legacy_open_egress`, `break_remove_agent_endpoint` | the old way out shown; the new design failing safe | **G** public IPs + `ConnectTimeoutError` |
-| 6 · Options | Block Public Access, Traffic Mirroring, partner PrivateLink (broker VPC with the same range) | a Region-wide guard, a packet view, a partner door | **J**, **K**: not deployed yet |
+| 6 · Options | Block Public Access, Traffic Mirroring, partner PrivateLink (broker VPC with the same range) | a Region-wide guard, a packet view, a partner door | **J**, **K**: lab options (switch and settings shown, not run for the video) |
 
 The verdict rests on **B, H and I** (said as exhibits one, two, three).
 
@@ -148,7 +148,7 @@ Teardown removed all 62 resources in about 23 minutes (mostly waiting for Lambda
 **Cost gates:** `legacy_open_egress` (two NAT gateways), `enable_partner_privatelink` (NLB, ALB, a second VPC), `enable_traffic_mirroring` (two EC2 instances), `enable_vpc_block_public_access` (Region-wide, free but affects every VPC), `enable_bedrock_invocation_logging` (Region-wide; logs contain prompt text). The default build is about $1 a day. Check the rates before quoting.
 
 ## 10. Still to decide or check
-- **Capture exhibit E and the model half of I** on an account with Bedrock quota. The test account was still throttled on 2026-12-14 in us-east-1 and eu-west-1; raising it needs AWS Support.
+- Closed without Bedrock quota (decision 2026-12-15). Viewers with quota get the answer from the same scripts; nothing in the episode depends on it.
 - Deploy and capture the options (J, K) if the episode keeps those scenes; otherwise cut them.
 - The opening line "everything ran in a real AWS account" is only true once E is captured.
 - Re-check the NAT and PrivateLink prices for us-east-1 (the NAT rate on the pricing page was a US East (Ohio) example).

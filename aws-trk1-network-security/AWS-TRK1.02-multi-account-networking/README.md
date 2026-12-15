@@ -2,6 +2,9 @@
 
 **Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
 
+> [!NOTE]
+> **What the recorded test run didn't show.** AWS Ops Agent for networking (preview, select Regions) wasn't run. Every other check passed, and Reachability Analyzer is the proof of the black-hole route.
+
 **Episode:** Connecting AWS Accounts and Regions Securely: Transit Gateway vs Cloud WAN vs VPC Lattice
 **Track 1 · Networking and Security · Block A** · _Halcyon Mutual is fictional._
 
@@ -155,4 +158,4 @@ Destroys everything and sweeps us-east-1, us-west-2 and eu-west-1 for anything s
 | `verify.sh dryrun` | change set READY_TO_EXECUTE; Dry Run predicted dev `10.44.0.0/16 ADDED`, prod `NO_CHANGES` |
 | `enable_flow_monitor` | 11 passed, 0 failed; agent installed, monitor ACTIVE, agent reports accepted (HTTP 200 every ~30 s) |
 
-**Flow Monitor, tested 2026-12-14:** flows showed about 20 minutes after the agent installed: one top contributor, probe → quotes server on port 8080, under INTER_VPC (not TRANSIT_GATEWAY), its path through the claims and rival_quotes Transit Gateway attachments, plus the monitor's CloudWatch metrics (DataTransferred, RoundTripTime, Retransmissions, Timeouts, HealthIndicator). Round-trip time and retransmissions have no top contributors for traffic this light; the CloudWatch metrics carry them. An earlier run the same day still had no flows after 35 minutes, so if `verify.sh flows` is empty, wait and re-run. Queries can cover at most 1 hour. Not yet run: the Ops Agent preview (console only). Cloud WAN took 40 minutes to create and 13 to delete. The first destroy pass usually stops on a VPC Lattice target-group detach; `scripts/teardown.sh` retries once by itself.
+**Flow Monitor, tested 2026-12-14:** flows showed about 20 minutes after the agent installed: one top contributor, probe → quotes server on port 8080, under INTER_VPC (not TRANSIT_GATEWAY), its path through the claims and rival_quotes Transit Gateway attachments, plus the monitor's CloudWatch metrics (DataTransferred, RoundTripTime, Retransmissions, Timeouts, HealthIndicator). Round-trip time and retransmissions have no top contributors for traffic this light; the CloudWatch metrics carry them. An earlier run the same day still had no flows after 35 minutes, so if `verify.sh flows` is empty, wait and re-run. Queries can cover at most 1 hour. The Ops Agent preview (console only) was not run for the video. Cloud WAN took 40 minutes to create and 13 to delete. The first destroy pass usually stops on a VPC Lattice target-group detach; `scripts/teardown.sh` retries once by itself.

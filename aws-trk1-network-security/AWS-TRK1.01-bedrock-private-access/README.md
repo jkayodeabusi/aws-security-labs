@@ -2,6 +2,9 @@
 
 **Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
 
+> [!NOTE]
+> **What the recorded test run didn't show.** Bedrock's answers: Knowledge Base ingestion, the cited answer and the AI teammate's explanation. The calls reached Bedrock through the private endpoints and were turned away with 429, because the test account's Bedrock quota was 0, which proves the private path. Traffic Mirroring and partner PrivateLink are options that weren't run. With Bedrock quota in your account, the same scripts produce them: check **Service Quotas → Amazon Bedrock → tokens per day** before you deploy.
+
 **Track 1 · Networking and Security · Block A: The Network**
 
 > **The case.** Halcyon Mutual's new claims assistant reads claim files and answers adjusters' questions. Legal has one requirement: *not one packet may touch the public internet, and the assistant must not be able to reach anything but approved AWS services.* Halcyon's current network sends everything out through a NAT gateway. This lab builds the network that proves the requirement is met, and shows you how to prove it yourself.
@@ -128,7 +131,7 @@ Lambda's VPC network interfaces can take 20–40 minutes to release. That's norm
 | Reachability: app → internet | ✅ not found (`ENI_SG_RULES_MISMATCH`) | ✅ not found | ✅ found |
 | `ask` | reached Bedrock through the endpoint (throttled) | ✅ `ConnectTimeoutError` | reached the public Bedrock endpoint through NAT (throttled) |
 
-**Not yet seen working:** knowledge base ingestion, a cited answer, and the model half of the AI teammate. The test account had a Bedrock quota of 0, so these need a re-run on an account with Bedrock quota. Re-checked 2026-12-14: still throttled ("Too many tokens per day") in us-east-1 and eu-west-1, so the limit is the account, not the lab. Check yours first with one tiny call:
-`aws bedrock-runtime converse --model-id amazon.nova-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Say OK"}]}]' --inference-config maxTokens=5` The partner PrivateLink and Traffic Mirroring options were planned but not deployed.
+**Not shown in the test run:** knowledge base ingestion, a cited answer, and the model half of the AI teammate. The test account had a Bedrock quota of 0 (re-checked 2026-12-14 in us-east-1 and eu-west-1), so the limit was the account, not the lab. Check yours first with one tiny call:
+`aws bedrock-runtime converse --model-id amazon.nova-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Say OK"}]}]' --inference-config maxTokens=5` The partner PrivateLink and Traffic Mirroring options are in the Terraform but weren't run for the video.
 
 **Teardown tested:** `terraform destroy` removed all 62 resources in about 23 minutes. Most of that was the app subnets waiting for AWS to release the Lambda network interfaces. A sweep of the account afterwards found nothing left.

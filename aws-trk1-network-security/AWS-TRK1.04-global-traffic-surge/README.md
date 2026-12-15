@@ -2,6 +2,9 @@
 
 **Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
 
+> [!NOTE]
+> **What the recorded test run didn't show.** The model's own words: the test account's Bedrock quota was 0, so the assessment API used a labelled stand-in answer and the incident summary was skipped. The token ledger, the 429 quota, streaming, both failovers and the diagnosis rules are real. With Bedrock quota in your account, the same scripts produce them: check **Service Quotas → Amazon Bedrock → tokens per day** before you deploy.
+
 **Episode:** Scaling an AWS AI App for a 40x Traffic Surge
 **Track 1 · Networking and Security · Block A** · _HailWatch is a fictional company._
 

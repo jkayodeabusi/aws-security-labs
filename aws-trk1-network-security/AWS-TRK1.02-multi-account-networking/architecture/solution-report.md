@@ -1,6 +1,6 @@
 # AWS-TRK1.02 · Connecting AWS Accounts and Regions Securely: Transit Gateway vs Cloud WAN vs VPC Lattice
 
-**Solution report** · status: **lab tested 2026-12-14** (us-east-1 + us-west-2), torn down · exhibits A–I are real output, kept with the episode; J (Ops Agent preview) not captured yet
+**Solution report** · status: **lab tested 2026-12-14** (us-east-1 + us-west-2), torn down · **closed 2026-12-15** · exhibits A–I are real output in `evidence/`; J (Ops Agent, preview) was not run and is named as an option
 
 | | |
 |---|---|
@@ -100,7 +100,7 @@ flowchart LR
 - **The backbone (IP):** Transit Gateway in the home Region, or Cloud WAN across Regions. Segments decide who has a route to whom.
 - **The app layer (names):** VPC Lattice. It doesn't need routes between VPCs, so it works across overlapping ranges, and it checks identity on every request.
 
-The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. You can show each layer, each line of the sign-off sheet, or play day one exhibit by exhibit, with the real lab result on every service.
+The interactive version ([open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html)) draws the same architecture with the official AWS icons. You can show each layer, each line of the sign-off sheet, or play day one exhibit by exhibit, with the real lab result on every service.
 
 ## 4. Every service and its job
 
@@ -141,7 +141,7 @@ The interactive version ([solution-report.html](https://jkayodeabusi.github.io/a
 **B · Ops Agent for networking** (AI as the teammate, preview)
 - With the black hole deployed, ask it why the claims probe can't reach rival quotes.
 - Its finding is checked against Reachability Analyzer before anyone acts: **the AI proposes, a deterministic tool confirms.**
-- Not captured yet (console only, preview, select Regions).
+- Not run for the video (preview, select Regions). The script names it as an option and shows Reachability Analyzer's real finding (A) instead.
 
 ## 7. The stress test: a dev VPC tagged as prod
 
@@ -160,7 +160,7 @@ The interactive version ([solution-report.html](https://jkayodeabusi.github.io/a
 | 4 · Overlapping ranges talk | Lattice service network, policy service, signed callers | a call across the same range, by name | **E** name → 169.254.171.32; unsigned 403; signed 200 |
 | 5 · Services find each other | Cloud Map `claims.internal`, two Fargate services | a call by short name | **F** quotes-caller → quotes-api 200 |
 | 6 · The agent's tools | three tool servers as Lattice services | payout limited to the agent | **G** agent 200 · developer 403 · claims app 403 |
-| 7 · See it working | Network Flow Monitor; Ops Agent (preview) | measured flows, a confirmed cause | **H** 18,656 bytes, via both TGW attachments, RTT 783.5 µs, 0 retransmissions, HealthIndicator 0 · **J** not captured yet |
+| 7 · See it working | Network Flow Monitor; Ops Agent (preview) | measured flows, a confirmed cause | **H** 18,656 bytes, via both TGW attachments, RTT 783.5 µs, 0 retransmissions, HealthIndicator 0 · **J** Ops Agent: preview, not run |
 
 The verdict rests on **C, E and I** (said as exhibits one, two, three).
 
@@ -182,7 +182,7 @@ One VPC stands in for each "account", so it runs in a single account. It needs f
 **Cost gates:** `enable_cloud_wan` (about $1.30 an hour with two edges), `cloudwan_regions` (+$0.50 an hour per extra edge), `enable_flow_monitor` (a NAT gateway plus Flow Monitor charges), `enable_service_connect` (on by default; Fargate). The default lab is about $0.35 an hour. Check the rates before quoting, and tear it down the same day.
 
 ## 10. Still to decide or check
-- Capture exhibit J: the Ops Agent preview in the console, and check the lab Region is supported.
+- Ops Agent for networking (preview) wasn't run for the video (decision 2026-12-15). Try it in a supported Region; Reachability Analyzer remains the proof.
 - Re-check every us-east-1 price on the AWS pricing pages before the edit.
 - The rival's 10.40.0.0/16 is left as a debt for IP-level traffic. The episode says so as its honest limit.
 

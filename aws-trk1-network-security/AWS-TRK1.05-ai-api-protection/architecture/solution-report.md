@@ -1,6 +1,6 @@
 # AWS-TRK1.05 · Protecting an AWS AI API from Bot Abuse and Data Exfiltration: WAF, Network Firewall and DNS Firewall
 
-**Solution report** · status: built and tested on 2026-12-14 · Door 1 8 of 8 · Door 2 6 of 6 · exhibits A–K captured (the model write-ups wait for Bedrock quota)
+**Solution report** · status: built and tested on 2026-12-14 · Door 1 8 of 8 · Door 2 6 of 6 · exhibits A–K captured · closed 2026-12-15 (model write-ups not shown: test account Bedrock quota 0)
 
 | | |
 |---|---|
@@ -91,7 +91,7 @@ flowchart LR
 
 **Read it as two doors with one rule each.** Door 1: nothing reaches the model unless it came through the edge, within its limits. Door 2: nothing leaves the notebook unless it passes the firewall's allow-list.
 
-The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each door, each build phase, or play the escape room step by step.
+The interactive version ([open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html)) draws the same architecture with the official AWS icons. It lets you show each door, each build phase, or play the escape room step by step.
 
 ## 4. Every service and its job
 
@@ -147,7 +147,7 @@ The bot script and the exfiltration attempt run together:
 | B | The paying customer, calling from AWS during the flood: 33 of 33 answered |
 | C | Through CloudFront: 200. Straight to the execute-api URL with the same key: 403 |
 | D | A leaked key at 1 call a second with long prompts and an SDK user agent: 50 of 50 passed the edge. The spend alarm went to ALARM; the breaker cut the API to 1 request a second (burst 2); the customer still got 3 of 3 answers |
-| E | 24,067 WAF records → 10 candidate campaigns, each with request IDs (client IPs masked). Model write-up not captured (quota) |
+| E | 24,067 WAF records → 10 candidate campaigns, each with request IDs (client IPs masked). Model write-up not shown (quota 0) |
 | F | The notebook reached Bedrock through the firewall (Bedrock answered with the account's quota error) |
 | G | Unapproved host and raw-IP TLS both dropped; 20 alert lines |
 | H | Exfil domain → NXDOMAIN; the query log shows BLOCK |
@@ -188,7 +188,7 @@ labs/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/
 **Cost gates:** `enable_gwlb_appliance`, `enable_firewall_manager` (monthly policy fee, so walkthrough only), `break_bypass`; Shield Advanced is never enabled. The main hourly lines are the Network Firewall endpoint (about $0.395 an hour), transit gateway attachments and the NAT gateway. WAF's web ACL, rule and Bot Control fees are prorated hourly. Check the rates before quoting, and tear it down the same day.
 
 ## 10. Still to decide or check
-- The test account's Bedrock quota is 0: the notebook's Bedrock call can prove the *path* (it reaches the endpoint and is throttled), but not an answer; the model half of the campaign report waits for quota.
+- Closed without Bedrock quota (decision 2026-12-15): the notebook's Bedrock call proves the *path* (it reaches the endpoint and is throttled), and the campaign table is real. The model's write-up isn't shown; with quota, the same script writes it.
 - Network Security Manager works from the API (boto3 `network-security-manager`): tested end to end on 2026-12-14. There's no Terraform resource yet, so the lab drives it from `scripts/nsm.py`. In a standalone account, scopes can't use `accountFilter` (that's for Organizations).
 - Company name: **ObttivityAI** (fictional, chosen 2026-12-14, replacing an earlier name that was too close to Microsoft Sentinel). Settle the on-camera pronunciation before recording, and spell it the same way on every card. The lab evidence from the 2026-12-14 test still shows the old resource prefix.
 

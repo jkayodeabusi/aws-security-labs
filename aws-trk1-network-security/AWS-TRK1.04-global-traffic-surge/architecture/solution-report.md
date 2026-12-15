@@ -88,7 +88,7 @@ flowchart LR
 - **Web path:** CloudFront delivers the web app and the cached content.
 - **Partner path:** Global Accelerator sends insurers' system-to-system traffic to an ALB or NLB.
 
-The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons, and lets you show each path, each build phase, or play one customer's journey step by step.
+The interactive version ([open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html)) draws the same architecture with the official AWS icons, and lets you show each path, each build phase, or play one customer's journey step by step.
 
 ## 4. Every service and its job
 
@@ -171,7 +171,7 @@ The failover test, which is the episode's **stress test**:
 | E | Rekognition: 5 labels, "queue for standard review" |
 | F | Streamed assessment for insurer-a with the ledger line (reserved 400, used 90); model stand-in (quota) |
 | G | insurer-c refused with 429 after 3 calls, before any model call; the same Idempotency-Key: 200 then 409 |
-| H | Slow backend: Lambda p90 2,513 ms → "inside HailWatch: the code" (rule table; model summary not captured) |
+| H | Slow backend: Lambda p90 2,513 ms → "inside HailWatch: the code" (rule table; model summary not shown: quota 0) |
 | I | Partner path: 0% loss, 1.2 ms healthy; 100% loss broken → "the partner link" |
 | J (new) | **The surge broke on a quota.** 12,899 of 18,851 requests got 502: the account's Lambda concurrency limit was 10 (11,547 throttles in 5 minutes) |
 

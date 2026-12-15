@@ -69,7 +69,7 @@ flowchart LR
 
 **Read it as two paths and one name system.** Direct Connect is the primary path and the VPN is the backup, and BGP decides between them. DNS has to work across both sides whichever path is live.
 
-The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each path, each build phase, or play the clock from 16:30 to the cut.
+The interactive version ([open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html)) draws the same architecture with the official AWS icons. It lets you show each path, each build phase, or play the clock from 16:30 to the cut.
 
 ## 4. Every service and its job
 
@@ -120,7 +120,7 @@ The interactive version ([solution-report.html](https://jkayodeabusi.github.io/a
 | F | The dev VPC resolves both names through the Profile alone; the Profile is in the RAM share |
 | G | 3 archive documents copied over the link into S3. Knowledge Base ingestion answered 429 (account quota) |
 | H | Tunnel 1 cut at 23:58:00.6. Last good read 23:57:59.9, first good read on tunnel 2 23:58:45.9: **46.1 s gap**, 45 of 150 reads failed. AWS's tunnel log: DPD request at +5 s, 3 retransmits 10 s apart, "DPD timed out" at 23:58:46.1. Telemetry showed tunnel 1 DOWN at 23:58:53 |
-| I | Not captured: Bedrock answered "Too many tokens per day". The code-built timeline (H) stands on its own |
+| I | The code-built timeline (H), every line citing its log entry. The model's wording is not shown: Bedrock answered "Too many tokens per day" (test account quota 0) |
 
 **What it means.** Recovery landed within a fraction of a second of AWS's dead-peer timeout, not at the 30-second BGP hold timer, so in this test the AWS side's DPD set the pace. For faster VPN failover, tune the tunnels' DPD timeout and BGP timers; for the primary path, Direct Connect with BFD detects a dead link in about a second. After the line was restored, the router re-established tunnel 1 within about 40 s (IKE_SA_INIT, IKE_AUTH, both SAs).
 
