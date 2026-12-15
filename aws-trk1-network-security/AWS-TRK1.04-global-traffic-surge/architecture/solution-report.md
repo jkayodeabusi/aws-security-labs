@@ -88,7 +88,7 @@ flowchart LR
 - **Web path:** CloudFront delivers the web app and the cached content.
 - **Partner path:** Global Accelerator sends insurers' system-to-system traffic to an ALB or NLB.
 
-The interactive version ([solution-report.html](solution-report.html), open it in a browser) draws the same architecture with the official AWS icons, and lets you show each path, each build phase, or play one customer's journey step by step.
+The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons, and lets you show each path, each build phase, or play one customer's journey step by step.
 
 ## 4. Every service and its job
 

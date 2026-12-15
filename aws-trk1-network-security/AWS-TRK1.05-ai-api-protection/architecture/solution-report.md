@@ -91,7 +91,7 @@ flowchart LR
 
 **Read it as two doors with one rule each.** Door 1: nothing reaches the model unless it came through the edge, within its limits. Door 2: nothing leaves the notebook unless it passes the firewall's allow-list.
 
-The interactive version ([solution-report.html](solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each door, each build phase, or play the escape room step by step.
+The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each door, each build phase, or play the escape room step by step.
 
 ## 4. Every service and its job
 

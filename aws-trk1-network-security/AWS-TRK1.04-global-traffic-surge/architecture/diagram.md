@@ -30,4 +30,4 @@ flowchart LR
   nsm["Network Synthetic Monitor<br/>Region A subnet → partner IP"] -.-> diag
 ```
 
-Three separate paths: **DNS** picks the Region for the API, **CloudFront** serves the web app, **Global Accelerator** carries partner traffic to ALBs. The interactive [solution report](solution-report.html) draws it with the official AWS icons.
+Three separate paths: **DNS** picks the Region for the API, **CloudFront** serves the web app, **Global Accelerator** carries partner traffic to ALBs. The interactive [solution report](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html) draws it with the official AWS icons.

@@ -1,5 +1,7 @@
 # AWS-TRK1.05 · Protecting an AWS AI API from Bot Abuse and Data Exfiltration: WAF, Bot Control, Network Firewall and DNS Firewall
 
+**Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
+
 **Episode:** Protecting an AWS AI API from Bot Abuse and Data Exfiltration
 **Track 1 · Networking and Security · Block A** · _ObttivityAI is a fictional company._
 
@@ -91,7 +93,7 @@ scripts/teardown.sh   # NSM resources, terraform destroy, sweep for anything tag
 ```
 
 ## Architecture pack
-- [architecture/solution-report.html](architecture/solution-report.html): the interactive diagram and report
+- [architecture/solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html): the interactive diagram and report
 - [architecture/adr-001-edge-first-and-central-egress.md](architecture/adr-001-edge-first-and-central-egress.md)
 - [architecture/threat-notes.md](architecture/threat-notes.md)
 - [architecture/diagram.md](architecture/diagram.md)

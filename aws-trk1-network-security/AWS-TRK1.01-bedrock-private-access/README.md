@@ -1,5 +1,7 @@
 # AWS-TRK1.01 · Securing an AWS Bedrock AI Workload Without Public Internet
 
+**Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
+
 **Track 1 · Networking and Security · Block A: The Network**
 
 > **The case.** Halcyon Mutual's new claims assistant reads claim files and answers adjusters' questions. Legal has one requirement: *not one packet may touch the public internet, and the assistant must not be able to reach anything but approved AWS services.* Halcyon's current network sends everything out through a NAT gateway. This lab builds the network that proves the requirement is met, and shows you how to prove it yourself.
@@ -101,7 +103,7 @@ Prefer the console? [console-guide.md](console-guide.md) builds the same end sta
 Lambda's VPC network interfaces can take 20–40 minutes to release. That's normal.
 
 ## Architecture pack
-- [Solution report](architecture/solution-report.md) and its [interactive diagram](architecture/solution-report.html): every service, the build phases and the real results
+- [Solution report](architecture/solution-report.md) and its [interactive diagram](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html): every service, the build phases and the real results
 - [Diagram and trust boundaries](architecture/diagram.md)
 - [ADR-001: endpoints vs NAT](architecture/adr-001-nat-vs-endpoints.md)
 - [Threat notes](architecture/threat-notes.md)

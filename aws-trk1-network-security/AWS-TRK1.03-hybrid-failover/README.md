@@ -1,5 +1,7 @@
 # AWS-TRK1.03 · AWS Hybrid Connectivity with Failover: Direct Connect, Site-to-Site VPN and Route 53 Resolver
 
+**Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
+
 **Episode:** AWS Hybrid Connectivity with Failover
 **Track 1 · Networking and Security · Block A** · _Halcyon Mutual is fictional._
 
@@ -30,7 +32,7 @@ Reused: Amazon EC2 (the simulated router), AWS Lambda, Amazon S3, CloudWatch Log
 | Transit gateway | AS 64520 | VPC, VPN and (option) Direct Connect gateway attachments |
 | VPN tunnels | 169.254.21.0/30, 169.254.22.0/30 | IKEv2, BGP hold timer 30 s; tunnel 2's routes are prepended three times |
 
-See [architecture/diagram.md](architecture/diagram.md) and the interactive [solution report](architecture/solution-report.html).
+See [architecture/diagram.md](architecture/diagram.md) and the interactive [solution report](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html).
 
 ## Before you start
 - AWS CLI v2, Terraform ≥ 1.9, Python 3 with **boto3** (`pip install boto3`; or point the scripts at a Python that has it: `PY=/path/to/python scripts/verify.sh`).
@@ -109,7 +111,7 @@ scripts/teardown.sh
 Destroys everything, then sweeps for anything still tagged `Episode=AWS-TRK1.03` and checks for VPN connections, Resolver endpoints and Direct Connect gateways by name. Lambda's VPC network interfaces can take ~20 minutes to release.
 
 ## Architecture pack
-- [Solution report](architecture/solution-report.md) and its [interactive diagram](architecture/solution-report.html): every service, the build phases and the real results
+- [Solution report](architecture/solution-report.md) and its [interactive diagram](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html): every service, the build phases and the real results
 - [architecture/diagram.md](architecture/diagram.md)
 - [architecture/adr-001-dx-plus-vpn.md](architecture/adr-001-dx-plus-vpn.md)
 - [architecture/threat-notes.md](architecture/threat-notes.md)

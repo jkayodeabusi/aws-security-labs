@@ -1,5 +1,7 @@
 # AWS-TRK1.04 · Scaling an AWS AI App for a 40x Traffic Surge: Route 53, CloudFront and Global Accelerator
 
+**Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
+
 **Episode:** Scaling an AWS AI App for a 40x Traffic Surge
 **Track 1 · Networking and Security · Block A** · _HailWatch is a fictional company._
 
@@ -103,7 +105,7 @@ scripts/teardown.sh
 ```
 
 ## Architecture pack
-- [architecture/solution-report.html](architecture/solution-report.html): the interactive diagram and report
+- [architecture/solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge/architecture/solution-report.html): the interactive diagram and report
 - [architecture/adr-001-dns-vs-global-accelerator.md](architecture/adr-001-dns-vs-global-accelerator.md)
 - [architecture/threat-notes.md](architecture/threat-notes.md)
 - [architecture/diagram.md](architecture/diagram.md)

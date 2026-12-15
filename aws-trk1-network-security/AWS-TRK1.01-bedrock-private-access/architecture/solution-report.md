@@ -69,7 +69,7 @@ flowchart LR
 
 **Read it as one rule with three proofs.** The rule is that there is no path out: no internet gateway, no NAT, no default route, no security-group rule. The three proofs are the private DNS answer, Reachability Analyzer, and the flow verdict.
 
-The interactive version ([solution-report.html](solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show the private path, the old NAT path, the proof path or the partner option, each build phase, or play Legal's questions exhibit by exhibit, with the real lab result on every service.
+The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.01-bedrock-private-access/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show the private path, the old NAT path, the proof path or the partner option, each build phase, or play Legal's questions exhibit by exhibit, with the real lab result on every service.
 
 ## 4. Every service and its job
 

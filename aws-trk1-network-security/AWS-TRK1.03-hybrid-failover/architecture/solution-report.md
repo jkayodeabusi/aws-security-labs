@@ -69,7 +69,7 @@ flowchart LR
 
 **Read it as two paths and one name system.** Direct Connect is the primary path and the VPN is the backup, and BGP decides between them. DNS has to work across both sides whichever path is live.
 
-The interactive version ([solution-report.html](solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each path, each build phase, or play the clock from 16:30 to the cut.
+The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.03-hybrid-failover/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. It lets you show each path, each build phase, or play the clock from 16:30 to the cut.
 
 ## 4. Every service and its job
 

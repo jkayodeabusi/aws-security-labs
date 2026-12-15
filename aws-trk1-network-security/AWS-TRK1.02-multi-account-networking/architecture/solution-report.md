@@ -100,7 +100,7 @@ flowchart LR
 - **The backbone (IP):** Transit Gateway in the home Region, or Cloud WAN across Regions. Segments decide who has a route to whom.
 - **The app layer (names):** VPC Lattice. It doesn't need routes between VPCs, so it works across overlapping ranges, and it checks identity on every request.
 
-The interactive version ([solution-report.html](solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. You can show each layer, each line of the sign-off sheet, or play day one exhibit by exhibit, with the real lab result on every service.
+The interactive version ([solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html), open it in a browser) draws the same architecture with the official AWS icons. You can show each layer, each line of the sign-off sheet, or play day one exhibit by exhibit, with the real lab result on every service.
 
 ## 4. Every service and its job
 

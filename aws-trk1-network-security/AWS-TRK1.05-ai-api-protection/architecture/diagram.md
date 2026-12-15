@@ -1,7 +1,7 @@
 # Architecture · AWS-TRK1.05
 
 The interactive diagram (play the request paths, step through the build) is
-[solution-report.html](solution-report.html). The text view:
+[solution-report.html](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/architecture/solution-report.html). The text view:
 
 ```text
 Door 1 · the API

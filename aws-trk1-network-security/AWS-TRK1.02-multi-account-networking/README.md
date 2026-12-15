@@ -1,5 +1,7 @@
 # AWS-TRK1.02 · Connecting AWS Accounts and Regions Securely: Transit Gateway vs Cloud WAN vs VPC Lattice
 
+**Interactive solution report:** [open it in your browser](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html) (architecture diagram, build phases and the real test results).
+
 **Episode:** Connecting AWS Accounts and Regions Securely: Transit Gateway vs Cloud WAN vs VPC Lattice
 **Track 1 · Networking and Security · Block A** · _Halcyon Mutual is fictional._
 
@@ -130,7 +132,7 @@ scripts/teardown.sh
 Destroys everything and sweeps us-east-1, us-west-2 and eu-west-1 for anything still tagged `Episode=AWS-TRK1.02`. Cloud WAN and Lambda VPC interfaces can each take 20+ minutes to delete.
 
 ## Architecture pack
-- [Solution report](architecture/solution-report.md) and its [interactive diagram](architecture/solution-report.html): every service, the build phases and the real results
+- [Solution report](architecture/solution-report.md) and its [interactive diagram](https://jkayodeabusi.github.io/aws-security-labs/aws-trk1-network-security/AWS-TRK1.02-multi-account-networking/architecture/solution-report.html): every service, the build phases and the real results
 - [architecture/diagram.md](architecture/diagram.md)
 - [architecture/adr-001-tgw-vs-cloudwan.md](architecture/adr-001-tgw-vs-cloudwan.md)
 - [architecture/threat-notes.md](architecture/threat-notes.md)
