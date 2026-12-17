@@ -30,8 +30,8 @@ Hands-on labs for the **SecureTechWithJKA** AWS series. There are two tracks. Ev
 ## Track 2 · DevOps and DevSecOps
 | ID | Episode | Lab | Report | Status |
 |---|---|---|---|---|
-| AWS-TRK2.01 | Building a Secure CI/CD Pipeline on AWS | Terraform + click-through guide | — | 🔜 Coming soon (lab built and tested 2026-12-16; screenshots and review pending) |
-| AWS-TRK2.02 | Securing Infrastructure as Code on AWS with CloudFormation Guard | Terraform + click-through guide | — | 🔜 Coming soon |
+| AWS-TRK2.01 | [Building a Secure CI/CD Pipeline on AWS](aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline/) | Terraform + click-through guide | [interactive](https://jkayodeabusi.github.io/aws-security-labs/aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline/architecture/solution-report.html) | 🔜 Coming soon (code published, test-deployed 2026-12-16; guide screenshots pending a redeploy) |
+| AWS-TRK2.02 | [Securing Infrastructure as Code on AWS with CloudFormation Guard](aws-trk2-devops-devsecops/AWS-TRK2.02-secure-iac-guard/) | Terraform + CDK + click-through guide with screenshots | [interactive](https://jkayodeabusi.github.io/aws-security-labs/aws-trk2-devops-devsecops/AWS-TRK2.02-secure-iac-guard/architecture/solution-report.html) | Test-deployed 2026-12-16 (6 exits sealed, exhibits A–M); torn down |
 | AWS-TRK2.03 | Canary Deployments on AWS for EC2, Containers and Lambda | Terraform + click-through guide | — | 🔜 Coming soon |
 | AWS-TRK2.04 | EKS vs ECS vs Lambda: Building a Secure AWS Application Platform | Terraform + click-through guide | — | 🔜 Coming soon |
 | AWS-TRK2.05 | GenAIOps on AWS: Versioning, Evaluating and Deploying Bedrock Agents | Terraform + click-through guide | — | 🔜 Coming soon |

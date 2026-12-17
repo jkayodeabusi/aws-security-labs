@@ -1,0 +1,70 @@
+#
+# Halcyon Mutual baseline rules (AWS-TRK2.02).
+# The Guard Hook reads this file from the governance bucket and checks every resource
+# before CloudFormation or Cloud Control creates or updates it.
+# Each rule ends with a Violation and a Fix line: that's what the developer sees.
+#
+
+let security_groups = Resources.*[ Type == 'AWS::EC2::SecurityGroup'
+                                   Properties.SecurityGroupIngress exists ]
+let ingress_rules   = Resources.*[ Type == 'AWS::EC2::SecurityGroupIngress' ]
+let buckets         = Resources.*[ Type == 'AWS::S3::Bucket' ]
+let function_urls   = Resources.*[ Type == 'AWS::Lambda::Url' ]
+
+# 1. Nothing is open to the whole internet, except HTTPS.
+rule halcyon_internet_ingress_https_only when %security_groups !empty {
+    %security_groups.Properties.SecurityGroupIngress[*] {
+        when CidrIp == '0.0.0.0/0' {
+            FromPort in [443, '443']
+            ToPort in [443, '443']
+            <<
+                Violation: a security group rule allows the whole internet (0.0.0.0/0) on a port other than 443.
+                Fix: use Halcyon's ranges (10.0.0.0/8) for admin access, or open only port 443 to the internet.
+            >>
+        }
+        when CidrIpv6 == '::/0' {
+            FromPort in [443, '443']
+            ToPort in [443, '443']
+            <<
+                Violation: a security group rule allows the whole IPv6 internet (::/0) on a port other than 443.
+                Fix: use Halcyon's ranges for admin access, or open only port 443 to the internet.
+            >>
+        }
+    }
+}
+
+rule halcyon_ingress_resource_https_only when %ingress_rules !empty {
+    %ingress_rules.Properties {
+        when CidrIp == '0.0.0.0/0' {
+            FromPort in [443, '443']
+            ToPort in [443, '443']
+            <<
+                Violation: a security group ingress rule allows the whole internet (0.0.0.0/0) on a port other than 443.
+                Fix: use Halcyon's ranges (10.0.0.0/8), or open only port 443.
+            >>
+        }
+    }
+}
+
+# 2. Every bucket blocks public access, all four settings.
+rule halcyon_s3_block_public_access when %buckets !empty {
+    %buckets.Properties.PublicAccessBlockConfiguration {
+        BlockPublicAcls in [true, 'true']
+        IgnorePublicAcls in [true, 'true']
+        BlockPublicPolicy in [true, 'true']
+        RestrictPublicBuckets in [true, 'true']
+        <<
+            Violation: an S3 bucket doesn't block public access on all four settings.
+            Fix: set PublicAccessBlockConfiguration with all four set to true (CDK: s3.BlockPublicAccess.BLOCK_ALL).
+        >>
+    }
+}
+
+# 3. Lambda function URLs need IAM auth.
+rule halcyon_function_url_iam_auth when %function_urls !empty {
+    %function_urls.Properties.AuthType == 'AWS_IAM'
+    <<
+        Violation: a Lambda function URL has AuthType NONE, so anyone on the internet can call it.
+        Fix: set AuthType to AWS_IAM (SAM: FunctionUrlConfig.AuthType: AWS_IAM).
+    >>
+}

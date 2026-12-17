@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+workloads_ou_id = "ou-xxxx-xxxxxxxx" # the OU that holds development and production
+dev_account_id  = "111122223333"     # the development account
+# hook_failure_mode = "WARN"         # start new rules on WARN, then switch to FAIL

@@ -19,6 +19,8 @@ jobs:
           - aws-trk1-network-security/AWS-TRK1.03-hybrid-failover
           - aws-trk1-network-security/AWS-TRK1.04-global-traffic-surge
           - aws-trk1-network-security/AWS-TRK1.05-ai-api-protection
+          - aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline
+          - aws-trk2-devops-devsecops/AWS-TRK2.02-secure-iac-guard
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -36,7 +38,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: compile
-        run: python -m compileall -q aws-trk1-network-security
+        run: python -m compileall -q aws-trk1-network-security aws-trk2-devops-devsecops
   no-account-ids:
     runs-on: ubuntu-latest
     steps:

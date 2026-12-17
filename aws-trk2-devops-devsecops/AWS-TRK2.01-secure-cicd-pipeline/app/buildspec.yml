@@ -1,0 +1,35 @@
+version: 0.2
+
+# The pipeline checks out the whole labs repository; this lab's app lives here.
+env:
+  variables:
+    APP_DIR: aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline/app
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/$APP_DIR"
+      # Every package comes through Halcyon's CodeArtifact repository (a PyPI cache).
+      - aws codeartifact login --tool pip --domain "$CA_DOMAIN" --domain-owner "$CA_OWNER" --repository "$CA_REPO"
+      - pip install -r requirements-dev.txt
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/$APP_DIR"
+      - echo "Building commit $CODEBUILD_RESOLVED_SOURCE_VERSION, version $(cat claims_api/VERSION)"
+      - python -m pytest -v --junitxml=reports/junit.xml
+
+reports:
+  claims-tests:
+    files:
+      - junit.xml
+    base-directory: aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline/app/reports
+    file-format: JUNITXML
+
+artifacts:
+  base-directory: aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline/app
+  files:
+    - appspec.yml
+    - claims_api/**/*
+    - scripts/**/*

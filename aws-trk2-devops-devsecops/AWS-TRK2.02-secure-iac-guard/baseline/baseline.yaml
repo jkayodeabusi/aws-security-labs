@@ -1,0 +1,150 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  AWS-TRK2.02 Halcyon baseline, rolled to every account in the workloads OU by a StackSet:
+  the Guard Hook, its execution role, the developer role and the CloudFormation deploy role.
+
+Parameters:
+  RulesBucket:
+    Type: String
+    Description: The governance bucket in the management account that holds the Guard rules.
+  RulesKey:
+    Type: String
+    Default: rules/halcyon.guard
+  GovernanceAccountId:
+    Type: String
+    Description: The account whose principals may assume the developer role (the management account in this lab).
+  HookFailureMode:
+    Type: String
+    AllowedValues: [FAIL, WARN]
+    Default: FAIL
+
+Resources:
+  # The role the Hook uses to read the rules. Only the Hooks service can assume it.
+  HookExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: halcyon-trk202-hook-exec
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: [hooks.cloudformation.amazonaws.com, resources.cloudformation.amazonaws.com]
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: read-guard-rules
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: !Sub arn:${AWS::Partition}:s3:::${RulesBucket}/*
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:${AWS::Partition}:s3:::${RulesBucket}
+
+  GuardHook:
+    Type: AWS::CloudFormation::GuardHook
+    Properties:
+      Alias: Halcyon::Guard::Baseline
+      ExecutionRole: !GetAtt HookExecutionRole.Arn
+      FailureMode: !Ref HookFailureMode
+      HookStatus: ENABLED
+      RuleLocation:
+        Uri: !Sub s3://${RulesBucket}/${RulesKey}
+      TargetOperations: [RESOURCE, CLOUD_CONTROL]
+      TargetFilters:
+        Actions: [CREATE, UPDATE]
+
+  # CloudFormation (and Cloud Control) deploy with this role. Developers pass it; they can't use it directly.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: halcyon-trk202-cfn-deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: [cloudformation.amazonaws.com, resources.cloudformation.amazonaws.com]
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: build-app-resources
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: AppNetworking
+                Effect: Allow
+                Action: ["ec2:*Vpc*", "ec2:*SecurityGroup*", "ec2:*Subnet*", "ec2:*Route*", "ec2:Describe*", "ec2:CreateTags", "ec2:DeleteTags"]
+                Resource: "*"
+              - Sid: AppStorageAndFunctions
+                Effect: Allow
+                Action: ["s3:*", "lambda:*"]
+                Resource: "*"
+              - Sid: AppRolesOnly
+                Effect: Allow
+                Action: ["iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:TagRole", "iam:UntagRole", "iam:PassRole",
+                         "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:GetRolePolicy"]
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/trk202-*
+              - Sid: UseTheSamTransform
+                Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
+              - Sid: NeverTheGuard
+                Effect: Deny
+                Action: ["cloudformation:ActivateType", "cloudformation:DeactivateType", "cloudformation:SetTypeConfiguration",
+                         "cloudformation:RegisterType", "cloudformation:DeregisterType", "cloudformation:SetTypeDefaultVersion"]
+                Resource: "*"
+
+  # What a Halcyon developer uses in this account.
+  DeveloperRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: halcyon-trk202-developer
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${GovernanceAccountId}:root
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/ReadOnlyAccess
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AWSServiceCatalogEndUserFullAccess
+      Policies:
+        - PolicyName: deploy-through-cloudformation-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: UseCloudFormationAndCloudControl
+                Effect: Allow
+                Action: "cloudformation:*"   # Cloud Control API actions are in this namespace too (CreateResource, ...)
+                Resource: "*"
+              - Sid: PassOnlyTheDeployRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt DeployRole.Arn
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: [cloudformation.amazonaws.com, resources.cloudformation.amazonaws.com]
+              - Sid: NeverTheGuard
+                Effect: Deny
+                Action: ["cloudformation:ActivateType", "cloudformation:DeactivateType", "cloudformation:SetTypeConfiguration",
+                         "cloudformation:RegisterType", "cloudformation:DeregisterType", "cloudformation:SetTypeDefaultVersion"]
+                Resource: "*"
+              - Sid: NeverTheBaselineStack
+                Effect: Deny
+                Action: ["cloudformation:DeleteStack", "cloudformation:UpdateStack", "cloudformation:CreateChangeSet",
+                         "cloudformation:ExecuteChangeSet", "cloudformation:SetStackPolicy", "cloudformation:UpdateTerminationProtection"]
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/StackSet-halcyon-trk202-baseline-*/*
+
+Outputs:
+  HookArn:
+    Value: !Ref GuardHook
+  DeveloperRoleArn:
+    Value: !GetAtt DeveloperRole.Arn
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn

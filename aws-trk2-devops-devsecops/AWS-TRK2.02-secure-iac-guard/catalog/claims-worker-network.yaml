@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Halcyon approved building block: a private network for a claims worker. Admin access (SSH) only from one of
+  Halcyon's office ranges; HTTPS from anywhere is allowed by the baseline rules but not opened here.
+Parameters:
+  AdminCidr:
+    Type: String
+    Description: The office range admins connect from.
+    AllowedPattern: ^(\d{1,3}\.){3}\d{1,3}/\d{1,2}$
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.90.0.0/24
+      Tags: [{ Key: Name, Value: halcyon-claims-worker }]
+  WorkerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Claims worker, admin access from Halcyon offices only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref AdminCidr
+          Description: admin SSH from the office
+Outputs:
+  SecurityGroupId:
+    Value: !Ref WorkerSecurityGroup
