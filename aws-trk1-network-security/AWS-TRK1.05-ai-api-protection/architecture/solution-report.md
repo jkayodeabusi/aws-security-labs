@@ -127,7 +127,7 @@ The interactive version ([open it in your browser](https://jkayodeabusi.github.i
 
 **B · Bot campaigns from WAF logs** (AI as the teammate)
 - Firehose delivers every WAF record to S3.
-- `scripts/campaigns.py` (code) groups records by shared features: client IP, user agent, path, the rules that matched, the labels Bot Control added, request rate, and time window. Each candidate campaign keeps the IDs of its records.
+- `campaigns()` in `scripts/lab.py` (code; `scripts/verify.sh campaigns`) groups records by shared features: client IP, user agent, path, the rules that matched, the labels Bot Control added, request rate, and time window. Each candidate campaign keeps the IDs of its records.
 - The model writes the report as JSON: classification, evidence, affected paths, confidence, and a recommended mitigation. It must cite record IDs and say what it doesn't know.
 - Nothing is blocked automatically.
 
@@ -181,8 +181,8 @@ labs/aws-security-labs/aws-trk1-network-security/AWS-TRK1.05-ai-api-protection/
 ├── README.md, console-guide.md, COST.md
 ├── architecture/        # diagram, ADR-001 (Network Firewall vs GWLB appliance; Shield Advanced in dollars), threat notes, this report
 ├── terraform/           # edge + WAF, API + breaker, logging, research + inspection VPCs, DNS Firewall, NAA, GWLB option
-├── app/                 # inference, breaker
-└── scripts/             # verify.sh, bots.py, exfil test, campaigns.py, teardown.sh
+├── app/                 # inference, breaker, customer, appliance.sh (GWLB option)
+└── scripts/             # verify.sh, lab.py (door1 bots, campaigns, door2 exfil, naa, gwlb), nsm.py, teardown.sh
 ```
 
 **Cost gates:** `enable_gwlb_appliance`, `enable_firewall_manager` (monthly policy fee, so walkthrough only), `break_bypass`; Shield Advanced is never enabled. The main hourly lines are the Network Firewall endpoint (about $0.395 an hour), transit gateway attachments and the NAT gateway. WAF's web ACL, rule and Bot Control fees are prorated hourly. Check the rates before quoting, and tear it down the same day.
