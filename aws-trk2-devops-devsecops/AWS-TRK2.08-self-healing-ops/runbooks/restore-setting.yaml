@@ -1,0 +1,45 @@
+schemaVersion: "0.3"
+description: Put a setting back to an earlier version. A person has to approve it first.
+assumeRole: "{{ AutomationAssumeRole }}"
+parameters:
+  AutomationAssumeRole: { type: String }
+  Approver: { type: String }
+  Topic: { type: String }
+  Parameter: { type: String }
+  Version: { type: String, description: The version to go back to }
+  Function: { type: String }
+  Reason: { type: String }
+outputs: ["check.answer"]
+mainSteps:
+  - name: aPersonDecides
+    action: aws:approve
+    timeoutSeconds: 3600
+    onFailure: Abort
+    inputs:
+      NotificationArn: "{{ Topic }}"
+      Message: "{{ Reason }}"
+      MinRequiredApprovals: 1
+      Approvers: ["{{ Approver }}"]
+  - name: readOld
+    action: aws:executeAwsApi
+    inputs: { Service: ssm, Api: GetParameter, Name: "{{ Parameter }}:{{ Version }}" }
+    outputs: [{ Name: value, Selector: $.Parameter.Value, Type: String }]
+  - name: putBack
+    action: aws:executeAwsApi
+    inputs: { Service: ssm, Api: PutParameter, Name: "{{ Parameter }}", Value: "{{ readOld.value }}", Overwrite: true }
+  - name: check
+    action: aws:executeScript
+    inputs:
+      Runtime: python3.11
+      Handler: run
+      InputPayload: { fn: "{{ Function }}" }
+      Script: |
+        import boto3, json, time
+        def run(e, c):
+            time.sleep(12)   # the function keeps the setting for ten seconds
+            r = boto3.client("lambda").invoke(FunctionName=e["fn"], Payload=json.dumps({"claim": "H-1001"}))
+            body = r["Payload"].read().decode()
+            if r.get("FunctionError"):
+                raise Exception("still broken: " + body[:200])
+            return {"answer": body}
+    outputs: [{ Name: answer, Selector: $.Payload.answer, Type: String }]

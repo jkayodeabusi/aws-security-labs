@@ -97,9 +97,12 @@ Each command runs as the developer, unless it says admin. Add `evidence NAME` be
 | L | stress test | SetTypeConfiguration, DeactivateType, DeleteStack on the baseline, rules GetObject/PutObject: all AccessDenied; Cloud Control delete of the Hook failed. Hook still ENABLED, FAIL |
 | M | AI teammate | code summary of rule, resource, property path, Violation and Fix; the model call returned `ThrottlingException` (account quota 0) |
 
+**Re-run on 2026-12-25:** the whole lab was deployed again from an empty state, every check above gave the same result, and it was torn down (19 resources destroyed, nothing left in the three accounts). The terminal pictures in [the guide](guide/click-through.md) come from that run.
+
 ## Troubleshooting
 | Symptom | Cause and fix |
 |---|---|
+| `lab.py rules` shows the rules object with version `null` | the first upload landed before bucket versioning was on. `terraform/rules.tf` now makes the object wait for versioning; on an older deploy run `terraform apply -replace=aws_s3_object.rules` |
 | StackSet operation fails: "trusted access" | turn on trusted access for CloudFormation StackSets in Organizations |
 | Hook result `HOOK_FAILED` with an S3 error | the Hook role can't read the rules: check the bucket policy (`aws:PrincipalOrgID`, role name) |
 | `cdk deploy` asks for bootstrap | the app must use `LegacyStackSynthesizer` and have no assets; don't add assets without bootstrapping |

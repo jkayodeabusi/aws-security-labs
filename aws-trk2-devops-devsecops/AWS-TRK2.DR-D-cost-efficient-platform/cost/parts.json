@@ -1,0 +1,7 @@
+[
+  {"part": "AI models", "services": ["AmazonBedrock", "AmazonBedrockService", "AmazonBedrockFoundationModels", "AmazonBedrockAgentCore", "AmazonSageMaker"]},
+  {"part": "Network", "services": ["AmazonVPC", "AWSELB", "AWSNetworkFirewall", "AmazonRoute53", "AWSGlobalAccelerator", "AmazonCloudFront"]},
+  {"part": "Running code", "services": ["AWSLambda", "AmazonECS", "AmazonEKS", "AmazonEC2"]},
+  {"part": "Pipeline", "services": ["CodeBuild", "AWSCodePipeline", "AWSCodeArtifact", "AmazonECR"]},
+  {"part": "Safety and logs", "services": ["AmazonCloudWatch", "awskms", "AWSSecretsManager", "AWSCloudTrail", "AmazonGuardDuty", "AmazonInspectorV2"]}
+]

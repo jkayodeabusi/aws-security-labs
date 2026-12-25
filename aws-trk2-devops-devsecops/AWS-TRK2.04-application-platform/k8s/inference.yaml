@@ -1,0 +1,35 @@
+# The model server. Pod Identity lets it read models/ and nothing else.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: inference, namespace: claims-ai }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: inference } }
+  template:
+    metadata: { labels: { app: inference } }
+    spec:
+      serviceAccountName: inference
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      volumes: [{ name: models, emptyDir: {} }]
+      initContainers:
+        - name: fetch-model
+          image: ${REGISTRY}/${NAME}-public/aws-cli/aws-cli:latest
+          args: [s3, cp, "s3://${BUCKET}/models/model.gguf", /models/model.gguf, --no-progress]
+          env: [{ name: HOME, value: /tmp }]
+          volumeMounts: [{ name: models, mountPath: /models }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+      containers:
+        - name: server
+          image: ${REGISTRY}/${NAME}/inference:1.0.0
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5 }
+          resources: { requests: { cpu: "1", memory: 1Gi }, limits: { memory: 2Gi } }
+          volumeMounts: [{ name: models, mountPath: /models, readOnly: true }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: inference, namespace: claims-ai }
+spec:
+  selector: { app: inference }
+  ports: [{ port: 8080 }]

@@ -1,0 +1,29 @@
+# Build the model server, score the model on the golden claims, then register it. It's registered as "pending": only a person can approve it.
+version: 0.2
+phases:
+  build:
+    commands:
+      - aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%%/*}
+      - docker build -q -t $REPO:$TAG app/model && docker push -q $REPO:$TAG
+      - mkdir -p model && curl -sfL -o model/model.gguf "$MODEL_URL" && ls -la model
+      - docker run -d --name model-server -p 8080:8080 -v $PWD/model:/opt/ml/model $REPO:$TAG serve
+      - for i in $(seq 60); do curl -sf localhost:8080/ping >/dev/null && break; sleep 2; done
+      - python3 -m pip install -q boto3
+      - python3 app/eval/gate.py --prompt-file prompts/$PROMPT_FILE --local http://localhost:8080 --out score.json || true
+      - cat score.json
+      - tar -C model -cf - model.gguf | gzip -1 > model.tar.gz
+      - aws s3 cp --no-progress model.tar.gz s3://$BUCKET/models/$MODEL_NAME/model.tar.gz
+      - aws s3 cp score.json s3://$BUCKET/models/$MODEL_NAME/score.json
+      - |
+        python3 - <<'PY'
+        import boto3, json, os
+        e, s = os.environ, json.load(open("score.json"))
+        r = boto3.client("sagemaker").create_model_package(
+            ModelPackageGroupName=e["MODEL_GROUP"], ModelApprovalStatus="PendingManualApproval",
+            ModelPackageDescription=f"{e['MODEL_NAME']}: {s['accuracy']:.0%} of the golden claims on the right route, {s['fraud_on_fast_track']} suspicious on the fast track",
+            CustomerMetadataProperties={"name": e["MODEL_NAME"], "accuracy": str(s["accuracy"]), "fraud_on_fast_track": str(s["fraud_on_fast_track"]), "gate": "PASSED" if s["passed"] else "FAILED"},
+            InferenceSpecification={"Containers": [{"Image": f"{e['REPO']}:{e['TAG']}", "ModelDataUrl": f"s3://{e['BUCKET']}/models/{e['MODEL_NAME']}/model.tar.gz"}],
+                                    "SupportedContentTypes": ["application/json"], "SupportedResponseMIMETypes": ["application/json"],
+                                    "SupportedRealtimeInferenceInstanceTypes": ["ml.c5.xlarge", "ml.m5.xlarge"]})
+        print("registered", r["ModelPackageArn"].split("/", 1)[1], "PendingManualApproval")
+        PY

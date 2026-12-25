@@ -117,6 +117,8 @@ Tested on 2026-12-16 in us-east-1:
 | The gate holds | the fixed 1.1.0 (`PRT-123456` partner references, with a test) reached staging; **production stayed on 1.0.0 until the approval**, then served 1.1.0 (`d-GMF6YQKEN`) |
 | AI build explainer | code summary named the failed test and the assertion; the model call returned `ThrottlingException` (the test account's Bedrock quota was 0) |
 
+**Run again on 2026-12-25** from an empty state, for the guide's screenshots: 58 resources created, the same checks with the same results (1.0.0 released with 3 of 3 tests, the bad commit stopped at Build, the fixed 1.1.0 released after approval with 4 of 4 tests), then 58 destroyed.
+
 ### Try the stress test yourself
 1. On your demo branch, change `CLAIM_ID` in `app/claims_api/server.py` to `re.compile(r".+")` and bump `VERSION`. Push. The build fails on `test_bad_claim_id_is_rejected`; production doesn't change.
 2. Fix it properly, for example `re.compile(r"^(CLM-\d{4}|PRT-\d{6})$")` with a test for a partner reference, and push. Staging updates; production waits for your approval.
@@ -126,7 +128,8 @@ Tested on 2026-12-16 in us-east-1:
 |---|---|
 | Build fails at once: *"Cannot have more than 0 builds in queue for the account"* | The account's CodeBuild concurrency quota is 0. Service Quotas → AWS CodeBuild → *Concurrently running builds for Linux/Small* → request 2 |
 | Build passes tests, then fails in UPLOAD_ARTIFACTS: *not authorized to perform: codebuild:CreateReportGroup* | The build role needs `CreateReportGroup` on the report group even when it already exists (fixed in `build.tf`) |
-| Pushing a brand-new branch doesn't start the pipeline | The push that creates a branch didn't fire the file-path trigger in our test; push one more change under `app/` |
+| Pushing a brand-new branch doesn't start the pipeline | On 2026-12-16 the push that created the branch didn't fire the file-path trigger; on 2026-12-25 the first push after creating the branch did. If nothing starts, push one more change under `app/` |
+| The pipeline's **Triggers** tab is empty | It lists EventBridge triggers only. The push trigger is under **Edit → Edit: Git Triggers** |
 | CodeDeploy waits for instances; `codedeploy-agent` inactive | The agent install was killed for lack of memory on a 0.5 GB `t3.nano`; the lab uses `t3.micro` and adds 1 GB of swap |
 | The source stage fails right after `terraform apply` | Expected: the connection is still **Pending** until you finish the handshake |
 | Switch role says *"The selected session doesn't have permission"* | You're signed in as root, which can't switch roles. Use an IAM or Identity Center user |

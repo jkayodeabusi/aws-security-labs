@@ -1,0 +1,6 @@
+version: 0.2
+phases:
+  build:
+    commands:
+      - python3 -m pip install -q "boto3>=1.45.8"
+      - python3 scripts/deploy.py $RUNTIME_ID $PROMPT_VERSION

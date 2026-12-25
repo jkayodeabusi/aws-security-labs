@@ -1,0 +1,10 @@
+output "name" { value = local.name }
+output "registry" { value = local.registry }
+output "bucket" { value = aws_s3_bucket.chain.id }
+output "pipeline" { value = aws_codepipeline.chain.name }
+output "function" { value = aws_lambda_function.summary.function_name }
+output "secret" { value = aws_secretsmanager_secret.partner.name }
+output "image_profile_arn" { value = aws_signer_signing_profile.images.arn }
+output "domain" { value = aws_codeartifact_domain.this.domain }
+output "eks_cluster" { value = one(aws_eks_cluster.this[*].name) }
+output "checker_role" { value = one(aws_iam_role.verifier[*].arn) }

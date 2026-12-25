@@ -1,0 +1,10 @@
+version: 0.2
+phases:
+  build:
+    commands:
+      - python3 -m pip install -q "boto3>=1.40"
+      - echo "Prompt version $PROMPT_VERSION on $MODEL"
+      - python3 app/eval/gate.py --prompt-id $PROMPT_ID --prompt-version $PROMPT_VERSION --backend $BACKEND --model $MODEL --out score.json --csv routes.csv; echo $? > gate.rc
+      - aws s3 cp score.json s3://$BUCKET/scores/prompt-$PROMPT_VERSION.json
+      - aws s3 cp routes.csv s3://$BUCKET/scores/routes-$PROMPT_VERSION.csv
+      - exit $(cat gate.rc)

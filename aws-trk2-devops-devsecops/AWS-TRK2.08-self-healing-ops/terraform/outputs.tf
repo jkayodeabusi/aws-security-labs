@@ -1,0 +1,20 @@
+output "name" { value = local.name }
+output "group" { value = aws_security_group.production.id }
+output "rule" { value = aws_cloudwatch_event_rule.door.name }
+output "config_rule" { value = aws_config_config_rule.ssh.name }
+output "queue" { value = aws_sqs_queue.alerts.url }
+output "servers" { value = aws_instance.server[*].id }
+output "launch_template" { value = aws_launch_template.server.id }
+output "subnet" { value = aws_subnet.public.id }
+output "license" { value = aws_licensemanager_license_configuration.db.arn }
+output "setting" { value = aws_ssm_parameter.db_host.name }
+output "function" { value = aws_lambda_function.this["lookup"].function_name }
+output "alarm" { value = aws_cloudwatch_metric_alarm.lookup.alarm_name }
+output "topic" { value = aws_sns_topic.ops.arn }
+output "runbook_role" { value = aws_iam_role.this["runbook"].arn }
+output "health_pattern" { value = aws_cloudwatch_event_rule.health.event_pattern }
+output "agent_space" { value = one(aws_devopsagent_agent_space.ops[*].agent_space_id) }
+output "agent_role" { value = one(aws_iam_role.agent[*].arn) }
+output "caller" { value = data.aws_caller_identity.me.arn }
+
+output "agent_web_role" { value = var.enable_ops_agent ? aws_iam_role.ops_agent_web[0].arn : "" }

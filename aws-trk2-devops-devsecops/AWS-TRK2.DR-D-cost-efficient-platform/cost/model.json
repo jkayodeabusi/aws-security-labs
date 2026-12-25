@@ -1,0 +1,25 @@
+{
+  "about": "One month of the delivery platform, as it was built and as redesigned. Quantities are the design's assumptions: change them to yours. Prices come from the AWS Price List when you run lab.py model.",
+  "budget": 1500,
+  "questions_per_month": 400000,
+  "hours_month": 730,
+  "hours_office": 260,
+  "lines": [
+    {"part": "AI models", "item": "Claims assistant, tokens in", "price": "claude_in", "before": "q*whole/1e6", "after": "q*0.2*chosen/1e6", "why": "send the clauses that matter; the large model only for the hard 20%"},
+    {"part": "AI models", "item": "Claims assistant, tokens out", "price": "claude_out", "before": "q*150/1e6", "after": "q*0.2*150/1e6", "why": "the same split"},
+    {"part": "AI models", "item": "Simple questions, tokens in", "price": "nova_in", "before": "0", "after": "q*0.8*chosen/1e3", "why": "a small model for the simple 80%"},
+    {"part": "AI models", "item": "Simple questions, tokens out", "price": "nova_out", "before": "0", "after": "q*0.8*150/1e3", "why": "the same split"},
+    {"part": "AI models", "item": "Test endpoints, ml.c5.xlarge", "price": "endpoint", "before": "2*month", "after": "8*4", "why": "up for an evaluation, then gone: 8 releases of 4 hours"},
+    {"part": "Running code", "item": "EKS clusters", "price": "eks", "before": "3*month", "after": "1*month", "why": "one cluster for the team that needs Kubernetes; namespaces for test"},
+    {"part": "Running code", "item": "EKS nodes, t3.medium", "price": "node", "before": "9*month", "after": "3*month", "why": "the same"},
+    {"part": "Running code", "item": "Fargate vCPU, x86", "price": "fargate_cpu", "before": "12*month", "after": "0", "why": "moved to Arm"},
+    {"part": "Running code", "item": "Fargate memory, x86", "price": "fargate_gb", "before": "24*month", "after": "0", "why": "moved to Arm"},
+    {"part": "Running code", "item": "Fargate vCPU, Arm", "price": "fargate_arm_cpu", "before": "0", "after": "4*month+4*office", "why": "production always, dev and test in office hours"},
+    {"part": "Running code", "item": "Fargate memory, Arm", "price": "fargate_arm_gb", "before": "0", "after": "8*month+8*office", "why": "the same"},
+    {"part": "Running code", "item": "Lambda, Arm, GB-seconds", "price": "lambda_arm", "before": "0", "after": "2000000*0.5*0.5", "why": "2 million small jobs that used to keep a container awake"},
+    {"part": "Network", "item": "NAT gateways", "price": "nat", "before": "6*month", "after": "2*month", "why": "two in production; dev and test share one way out"},
+    {"part": "Network", "item": "NAT data, GB", "price": "nat_gb", "before": "3000", "after": "500", "why": "S3 and ECR layers go through a free gateway endpoint"},
+    {"part": "Network", "item": "Load balancers", "price": "alb", "before": "9*month", "after": "3*month", "why": "one per environment, routed by path"},
+    {"part": "Safety and logs", "item": "Logs taken in, GB", "price": "logs", "before": "900", "after": "250", "why": "no debug logs outside a test"}
+  ]
+}

@@ -1,0 +1,8 @@
+# Nothing is built until this passes. This step's role can't sign anything.
+version: 0.2
+phases:
+  build:
+    commands:
+      - aws codeartifact login --tool pip --domain $DOMAIN --repository halcyon >/dev/null
+      - pip install -q detect-secrets==1.5.0 boto3
+      - python pipeline/gate.py

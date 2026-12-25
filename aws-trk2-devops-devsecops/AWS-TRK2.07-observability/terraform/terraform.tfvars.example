@@ -1,0 +1,4 @@
+# AWS Ops Agent is billed per second of work after its free trial.
+enable_ops_agent = false
+# Amazon Managed Grafana needs IAM Identity Center and is billed per editor.
+enable_managed_grafana = false

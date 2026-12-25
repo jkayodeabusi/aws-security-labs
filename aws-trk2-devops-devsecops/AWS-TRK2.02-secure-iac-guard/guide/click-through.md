@@ -6,6 +6,91 @@ These steps reach **the same end state as `terraform apply`** in `terraform/`, a
 
 You need three places: the **management account** (signed in as an IAM user, not root), and the **development** and **production** accounts, reached with **Switch role** (top right, your account name → Switch role → account ID, role `OrganizationAccountAccessRole`).
 
+# Part A · The infrastructure-as-code run
+
+Run Terraform in `terraform/`, and everything else from the lab folder. Every picture is the real output of the 2026-12-25 run, with account and organization IDs masked.
+
+### A1. Initialise, validate, plan
+Fill in `terraform.tfvars` with your OU and development account first. The plan should say **19 to add, 0 to change, 0 to destroy**.
+
+![Terminal: terraform init and validate succeed](img/trk2-02-iac-01-init.png)
+*Captured 2026-12.*
+
+![Terminal: terraform plan listing 19 resources to add](img/trk2-02-iac-02-plan.png)
+*Captured 2026-12.*
+
+### A2. Apply
+Terraform creates one StackSet. CloudFormation then builds the baseline stack in both accounts, so most of the wait (about a minute and a half) is `aws_cloudformation_stack_set_instance`.
+
+![Terminal: apply complete, 19 added](img/trk2-02-iac-03-apply.png)
+*Captured 2026-12.*
+
+### A3. Check the guard is on
+Both stack instances are **CURRENT**, and the Hook is **ENABLED** in **FAIL** mode on both targets in both accounts. The rules object has a version ID, and only the Hook roles in the Organization can read it.
+
+![Terminal: both stack instances current, the Hook enabled in both accounts, and the four rules](img/trk2-02-iac-04-baseline.png)
+*Captured 2026-12.*
+
+### A4. Try each exit as the developer
+**Exit 1, raw CloudFormation.** The VPC passes. The security group fails before it's created, and the result names the rule and the exact property.
+
+![Terminal: WorkerSecurityGroup blocked by halcyon_internet_ingress_https_only](img/trk2-02-iac-05-exit1-raw.png)
+*Captured 2026-12.*
+
+**Exit 2, the AI-written CDK app.** CDK turns into CloudFormation, so the same Hook sees it. The first failure is the bucket. Fix that, run it again, and the security group is next. The Hook checks one resource at a time, so expect to go round more than once.
+
+![Terminal: cdk deploy fails, the bucket does not block public access](img/trk2-02-iac-06-exit2-cdk.png)
+*Captured 2026-12.*
+
+![Terminal: with the bucket fixed, cdk deploy fails on the security group](img/trk2-02-iac-07-exit2b-cdk.png)
+*Captured 2026-12.*
+
+**Exit 3, SAM.** The Hook checks the resources SAM generates, so the public function URL is caught.
+
+![Terminal: ClaimsLookupUrl blocked by halcyon_function_url_iam_auth](img/trk2-02-iac-08-exit3-sam.png)
+*Captured 2026-12.*
+
+**Exit 4, Terraform.** The `awscc` provider goes through Cloud Control API, which the Hook also covers.
+
+![Terminal: terraform apply fails with the Hook name and the rule that failed](img/trk2-02-iac-09-exit4-awscc.png)
+*Captured 2026-12.*
+
+**Exit 5, straight to the EC2 API.** Hooks don't see this path. The developer role can't write to EC2, so IAM refuses it. This is why the design needs both.
+
+![Terminal: UnauthorizedOperation on both EC2 calls](img/trk2-02-iac-10-exit5-direct.png)
+*Captured 2026-12.*
+
+**An administrator in production.** The rule applies to everyone who deploys through CloudFormation.
+
+![Terminal: an administrator in production is blocked by the same rule](img/trk2-02-iac-11-prod-admin.png)
+*Captured 2026-12.*
+
+### A5. Read the verdict, then fix it
+Code pulls out the rule, the property and the fix. The model's explanation is missing here because the recording account's Bedrock quota is 0.
+
+![Terminal: code summary of the blocked bucket; the model call was throttled](img/trk2-02-iac-12-explain.png)
+*Captured 2026-12.*
+
+![Terminal: the fixed CDK app reaches CREATE_COMPLETE and every resource passes the Hook](img/trk2-02-iac-13-fixed.png)
+*Captured 2026-12.*
+
+### A6. The safe way out, and the stress test
+The team launches the approved product with an office range, and it works. With `0.0.0.0/0`, the template constraint refuses it.
+
+![Terminal: office range succeeds, 0.0.0.0/0 is refused](img/trk2-02-iac-14-catalog.png)
+*Captured 2026-12.*
+
+![Terminal: every attempt to remove the guard is denied, and the Hook is still enabled](img/trk2-02-iac-15-stress.png)
+*Captured 2026-12.*
+
+### A7. Tear down
+Run `python scripts/lab.py cleanup` first, then `terraform destroy`.
+
+![Terminal: destroy complete, 19 destroyed](img/trk2-02-iac-16-destroy.png)
+*Captured 2026-12.*
+
+# Part B · The same build in the console
+
 ## 1. Let StackSets work with your Organization
 *Code: none (a one-time Organization setting; this lab expects it to be on already).*
 

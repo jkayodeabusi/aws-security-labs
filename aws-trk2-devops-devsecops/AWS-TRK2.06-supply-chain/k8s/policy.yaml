@@ -1,0 +1,136 @@
+# Whose signature counts: the root that AWS Signer publishes, and one signing profile.
+apiVersion: notation.nirmata.io/v1alpha1
+kind: TrustStore
+metadata:
+  name: aws-signer-ts
+spec:
+  trustStoreName: aws-signer-ts
+  type: signingAuthority
+  caBundle: |-
+${ROOT_CERT}
+---
+apiVersion: notation.nirmata.io/v1alpha1
+kind: TrustPolicy
+metadata:
+  name: tp-claims
+spec:
+  version: "1.0"
+  trustPolicyName: tp-claims
+  trustPolicies:
+    - name: halcyon-images
+      registryScopes: ["*"]
+      signatureVerification:
+        level: strict
+        override: {}
+      trustStores: ["signingAuthority:aws-signer-ts"]
+      trustedIdentities: ["${IMAGE_PROFILE}"]
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: claims
+---
+# Kyverno may read one secret namespace: the checker's own TLS certificate.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-checker-cert
+  namespace: kyverno-notation-aws
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-checker-cert
+  namespace: kyverno-notation-aws
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: read-checker-cert
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno
+---
+# Only Kyverno may ask the checker.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: only-kyverno-asks
+  namespace: kyverno-notation-aws
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kyverno } }
+          podSelector: { matchLabels: { app.kubernetes.io/component: admission-controller } }
+      ports: [{ port: 9443 }]
+---
+# Rule 1: only our own registry. Kubernetes checks this itself, with no extra software.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: only-our-registry
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: claims } }
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.startsWith('${REGISTRY}/')) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c, c.image.startsWith('${REGISTRY}/')))"
+      message: "images must come from Halcyon's own registry"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: only-our-registry
+spec:
+  policyName: only-our-registry
+  validationActions: [Deny]
+---
+# Rule 2: signed by our build, and the signature not revoked. Kyverno asks the checker; no answer means no.
+# Kyverno 1.20 removed this rule type (ClusterPolicy), and the http call of the new type can't reach a private address
+# unless you open that up. The checker has no newer rule yet, so k8s/install.yaml pins Kyverno 1.19.2.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: signed-by-our-build
+spec:
+  background: false
+  schemaValidation: false
+  webhookConfiguration: { failurePolicy: Fail, timeoutSeconds: 30 }
+  rules:
+    - name: ask-the-checker
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [claims], operations: [CREATE, UPDATE] }
+      context:
+        - name: cert
+          apiCall:
+            urlPath: /api/v1/namespaces/kyverno-notation-aws/secrets/kyverno-notation-aws-svc.kyverno-notation-aws.svc.tls-pair
+            jmesPath: 'base64_decode(data."tls.crt")'
+        - name: answer
+          apiCall:
+            method: POST
+            data:
+              - { key: images, value: "{{ images }}" }
+              - { key: imageReferences, value: ["*"] }
+              - { key: trustPolicy, value: tp-claims }
+            service:
+              url: https://kyverno-notation-aws-svc.kyverno-notation-aws/checkimages
+              caBundle: "{{ cert }}"
+      validate:
+        failureAction: Enforce
+        message: "not signed by our build: {{ answer.message || 'no answer from the checker' }}"
+        deny:
+          conditions:
+            all:
+              - { key: "{{ answer.verified || `false` }}", operator: NotEquals, value: true }

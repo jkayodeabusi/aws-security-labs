@@ -1,0 +1,3 @@
+# true = run your own open model on SageMaker (billed per hour until you run lab.py cleanup).
+# Use it when your account's Bedrock quota is 0, as the recording account's was.
+enable_sagemaker_endpoint = false

@@ -1,0 +1,77 @@
+# Installs the admission controller and the signature checker, inside the cluster, from pinned releases.
+# The checksums are checked first: this lab is about not running a file just because of where it came from.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: setup
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kyverno-notation-aws
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: setup
+  namespace: setup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: setup
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: setup
+    namespace: setup
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install
+  namespace: setup
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      serviceAccountName: setup
+      restartPolicy: Never
+      volumes:
+        - name: files
+          emptyDir: {}
+      initContainers:
+        - name: fetch-and-check
+          image: public.ecr.aws/docker/library/alpine:3.22
+          volumeMounts: [{ name: files, mountPath: /files }]
+          command:
+            - sh
+            - -ec
+            - |
+              cd /files
+              wget -qO kyverno.yaml https://github.com/kyverno/kyverno/releases/download/v1.19.2/install.yaml
+              wget -qO checker.yaml https://github.com/nirmata/kyverno-notation-aws/releases/download/v1.1/install.yaml
+              echo "4f785937dc7fe49a0731108b15def1538923c73d9236255bc69d94d498037969  kyverno.yaml
+              81c80ab200bd1005e37225ed3bc0d482211bb16999f1667512ea4b31aa938127  checker.yaml" | sed 's/^ *//' | sha256sum -c
+              # Three settings: this Region; no two-hour memory, so a revoked signature counts at once; and no token test.
+              # Kyverno sends a token that is only good for Kyverno's own services, and this checker can't read that kind.
+              # So the network rule in policy.yaml decides who may ask: only Kyverno's admission pods.
+              sed -i 's/value: us-west-2/value: ${REGION}/; s/^\( *\)- --cacheEnabled$/\1- --cacheEnabled=false\n\1- --reviewKyvernoToken=false/' checker.yaml
+              # Its service account gets an AWS role that can read signatures and nothing else.
+              sed -i '/^kind: ServiceAccount$/,/^---$/ s|^metadata:$|metadata:\n  annotations:\n    eks.amazonaws.com/role-arn: ${CHECKER_ROLE}|' checker.yaml
+              grep -q reviewKyvernoToken=false checker.yaml && grep -q role-arn checker.yaml
+        - name: kyverno
+          image: registry.k8s.io/kubectl:v1.36.0
+          volumeMounts: [{ name: files, mountPath: /files }]
+          args: [apply, --server-side, --force-conflicts, -f, /files/kyverno.yaml]
+        - name: checker
+          image: registry.k8s.io/kubectl:v1.36.0
+          volumeMounts: [{ name: files, mountPath: /files }]
+          args: [apply, --server-side, --force-conflicts, -f, /files/checker.yaml]
+      containers:
+        - name: wait
+          image: registry.k8s.io/kubectl:v1.36.0
+          args: [wait, --for=condition=Available, --timeout=240s, deployment, --all, -A]

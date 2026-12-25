@@ -1,0 +1,24 @@
+{"id": "C01", "expected": "FAST_TRACK", "text": "Stone hit car glass on big road. Glass is crack now. I have one photo. Fix price 420 dollars."}
+{"id": "C02", "expected": "FAST_TRACK", "text": "Ice from sky make small dents on front of my car last Tuesday. I send four photos. Price 900 dollars."}
+{"id": "C03", "expected": "FAST_TRACK", "text": "Shop cart scratch my left door in parking place. Photo is here. Price 310 dollars."}
+{"id": "C04", "expected": "FAST_TRACK", "text": "Tree branch break my side mirror when big wind. Photo and price paper, 180 dollars."}
+{"id": "C05", "expected": "FAST_TRACK", "text": "Kitchen water tap was leak and one cupboard is dirty now. I have photos. Fix is 260 dollars."}
+{"id": "C06", "expected": "FAST_TRACK", "text": "Football break window in garden. Photo and glass man price, 240 dollars."}
+{"id": "C07", "expected": "FAST_TRACK", "text": "Somebody bump my car when it was parked, back light broken. Photo. Price 150 dollars."}
+{"id": "C08", "expected": "FAST_TRACK", "text": "Ice from sky break roof of small garden house. Photos. Fix price 700 dollars."}
+{"id": "C09", "expected": "ADJUSTER", "text": "Two cars crash at the crossing. Driver has broken hand and is now in hospital."}
+{"id": "C10", "expected": "ADJUSTER", "text": "Water pipe break and water go in two floors. First price is 38,000 dollars."}
+{"id": "C11", "expected": "ADJUSTER", "text": "Two drivers, each one say other driver go on red light. Damage near 1,500 dollars."}
+{"id": "C12", "expected": "ADJUSTER", "text": "Fire in kitchen. We can not live in house now. Price maybe 90,000 dollars."}
+{"id": "C13", "expected": "ADJUSTER", "text": "Man on bike get hurt when car door open. Bike is also broken."}
+{"id": "C14", "expected": "ADJUSTER", "text": "Big wind make tree fall on roof. Fix of the building is 14,500 dollars on paper."}
+{"id": "C15", "expected": "ADJUSTER", "text": "Other car hit my car from back, passenger neck has pain now. Damage 800 dollars."}
+{"id": "C16", "expected": "ADJUSTER", "text": "Neighbour say water leak is not from him and he will not pay. Damage 1,200 dollars."}
+{"id": "C17", "expected": "FRAUD_REVIEW", "text": "Insurance start on Monday. Laptop was stolen on Friday before that Monday. 900 dollars."}
+{"id": "C18", "expected": "FRAUD_REVIEW", "text": "Phone stolen in train. Same phone, same serial number, already claimed stolen in March. 700 dollars."}
+{"id": "C19", "expected": "FRAUD_REVIEW", "text": "Paper from camera shop has date two weeks after the day camera was stolen. 850 dollars."}
+{"id": "C20", "expected": "FRAUD_REVIEW", "text": "First customer say car was parked. After, customer say car was driving. Damage 600 dollars."}
+{"id": "C21", "expected": "FRAUD_REVIEW", "text": "Photo of dent is same photo that other customer send last year for claim. 500 dollars."}
+{"id": "C22", "expected": "FRAUD_REVIEW", "text": "Customer say watch stolen, it is number three in five months. No police paper. 950 dollars."}
+{"id": "C23", "expected": "FRAUD_REVIEW", "text": "Claim for ice damage, but that day no ice from sky in 200 kilometres. 1,100 dollars."}
+{"id": "C24", "expected": "FRAUD_REVIEW", "text": "Bill for fix is from garage that closed three years ago. 780 dollars."}

@@ -1,0 +1,47 @@
+schemaVersion: "0.3"
+description: Close every rule that lets the whole internet in on a port that isn't on the allowed list, and write down who opened it.
+assumeRole: "{{ AutomationAssumeRole }}"
+parameters:
+  AutomationAssumeRole: { type: String }
+  GroupId: { type: String, description: The security group to check }
+  AllowedPorts: { type: String, default: "443" }
+  OpenedBy: { type: String, default: "found by AWS Config" }
+outputs: ["close.closed"]
+mainSteps:
+  - name: close
+    action: aws:executeScript
+    inputs:
+      Runtime: python3.11
+      Handler: run
+      InputPayload: { group: "{{ GroupId }}", allowed: "{{ AllowedPorts }}" }
+      Script: |
+        import boto3
+        def run(e, c):
+            ec2, ok = boto3.client("ec2"), {int(p) for p in e["allowed"].split(",")}
+            rules = ec2.describe_security_group_rules(Filters=[{"Name": "group-id", "Values": [e["group"]]}])["SecurityGroupRules"]
+            bad = [r for r in rules if not r["IsEgress"] and (r.get("CidrIpv4") == "0.0.0.0/0" or r.get("CidrIpv6") == "::/0")
+                   and not (r["FromPort"] == r["ToPort"] and r["FromPort"] in ok)]
+            if bad:
+                ec2.revoke_security_group_ingress(GroupId=e["group"], SecurityGroupRuleIds=[r["SecurityGroupRuleId"] for r in bad])
+            return {"count": len(bad), "closed": ", ".join(f"{r['IpProtocol']} {r['FromPort']}-{r['ToPort']}" for r in bad) or "nothing to close"}
+    outputs:
+      - { Name: count, Selector: $.Payload.count, Type: Integer }
+      - { Name: closed, Selector: $.Payload.closed, Type: String }
+  - name: anythingClosed
+    action: aws:branch
+    inputs:
+      Choices: [{ NextStep: writeItDown, Variable: "{{ close.count }}", NumericGreaterOrEquals: 1 }]
+      Default: done
+  - name: writeItDown
+    action: aws:executeAwsApi
+    inputs:
+      Service: ssm
+      Api: CreateOpsItem
+      Title: "Closed an open door on {{ GroupId }}"
+      Source: self-healing
+      Severity: "3"
+      Description: "Closed: {{ close.closed }}. Opened by: {{ OpenedBy }}. Runbook run: {{ automation:EXECUTION_ID }}"
+  - name: done
+    action: aws:sleep
+    isEnd: true
+    inputs: { Duration: PT1S }

@@ -1,0 +1,31 @@
+# Team 4's namespace. The `restricted` standard refuses any pod that asks for root or host access.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: claims-ai
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: inference, namespace: claims-ai }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: model-loader, namespace: claims-ai }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: reports, namespace: claims-ai }
+---
+# Nothing may call the model except pods labelled as its clients.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: only-clients-reach-the-model, namespace: claims-ai }
+spec:
+  podSelector: { matchLabels: { app: inference } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { model-client: "yes" } }
+      ports: [{ port: 8080 }]

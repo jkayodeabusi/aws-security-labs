@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-25",
+ "region": "us-east-1",
+ "usd": {
+  "claude_in": 1.1,
+  "claude_out": 5.5,
+  "nova_in": 6e-05,
+  "nova_out": 0.00024,
+  "endpoint": 0.204,
+  "eks": 0.1,
+  "node": 0.0416,
+  "fargate_cpu": 0.04048,
+  "fargate_gb": 0.004445,
+  "fargate_arm_cpu": 0.03238,
+  "fargate_arm_gb": 0.00356,
+  "lambda": 1.66667e-05,
+  "lambda_arm": 1.33334e-05,
+  "lambda_req": 2e-07,
+  "nat": 0.045,
+  "nat_gb": 0.045,
+  "alb": 0.0225,
+  "logs": 0.5
+ }
+}

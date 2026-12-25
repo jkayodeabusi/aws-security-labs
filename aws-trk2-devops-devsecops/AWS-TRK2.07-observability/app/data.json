@@ -1,0 +1,12 @@
+[
+  {"pk": "clause", "sk": "01", "text": "Hail damage to a car is covered under comprehensive cover."},
+  {"pk": "clause", "sk": "02", "text": "The deductible is paid by the customer once per claim."},
+  {"pk": "clause", "sk": "03", "text": "A cracked windscreen is repaired without a deductible."},
+  {"pk": "clause", "sk": "04", "text": "Storm damage to a roof is covered when the roof was maintained."},
+  {"pk": "clause", "sk": "05", "text": "Flood damage to a home needs a separate flood policy."},
+  {"pk": "clause", "sk": "06", "text": "A rental car is paid for up to ten days while the car is repaired."},
+  {"pk": "clause", "sk": "07", "text": "Theft must be reported to the police within 24 hours."},
+  {"pk": "clause", "sk": "08", "text": "Damage from normal wear is never covered."},
+  {"pk": "policy", "sk": "HM-1001", "cover": "comprehensive car", "deductible": "500 dollars", "limit": "25,000 dollars"},
+  {"pk": "policy", "sk": "HM-1002", "cover": "home", "deductible": "1,000 dollars", "limit": "300,000 dollars"}
+]

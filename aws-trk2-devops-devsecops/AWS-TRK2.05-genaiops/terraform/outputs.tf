@@ -1,0 +1,14 @@
+output "name" { value = local.name }
+output "bucket" { value = aws_s3_bucket.data.id }
+output "prompt_id" { value = aws_bedrockagent_prompt.triage.id }
+output "runtime_id" { value = aws_bedrockagentcore_agent_runtime.triage.agent_runtime_id }
+output "runtime_arn" { value = aws_bedrockagentcore_agent_runtime.triage.agent_runtime_arn }
+output "memory_id" { value = aws_bedrockagentcore_memory.claims.id }
+output "backend" { value = local.backend }
+output "model" { value = local.model }
+output "model_group" { value = aws_sagemaker_model_package_group.triage.model_package_group_name }
+output "model_role" { value = aws_iam_role.model.arn }
+output "model_repo" { value = aws_ecr_repository.model.repository_url }
+output "pipeline" { value = aws_codepipeline.release.name }
+output "flow_id" { value = aws_bedrockagent_flow.intake.id }
+output "judge_model" { value = var.bedrock_model_id }

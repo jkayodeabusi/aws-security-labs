@@ -1,0 +1,4 @@
+# AWS Ops Agent is billed per second of work after its free trial. Leave it off to run the rest of the lab.
+enable_ops_agent = false
+# slack_workspace_id = "T0123ABCD"
+# slack_channel_id   = "C0123ABCD"

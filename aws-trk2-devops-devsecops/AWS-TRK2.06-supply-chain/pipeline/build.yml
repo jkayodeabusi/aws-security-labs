@@ -1,0 +1,28 @@
+# The only step that can sign. ECR signs the image with this role as it's pushed; Signer signs the function's zip.
+version: 0.2
+env:
+  shell: bash
+phases:
+  build:
+    commands:
+      - set -e
+      - TAG=$(date +%Y%m%d-%H%M%S)
+      - aws codeartifact login --tool pip --domain $DOMAIN --repository halcyon >/dev/null
+      - >-
+        pip download -q --no-deps --only-binary=:all: --platform musllinux_1_2_x86_64 --platform any --python-version 3.13 -d app/service/wheels -r app/service/requirements.txt
+      - aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY >/dev/null 2>&1
+      - docker build -q -t $REGISTRY/$NAME/app:$TAG app/service && docker push -q $REGISTRY/$NAME/app:$TAG
+      - echo "BUILD pushed app $TAG"
+      - |
+        for i in $(seq 20); do
+          S=$(aws ecr describe-image-signing-status --repository-name $NAME/app --image-id imageTag=$TAG --query 'signingStatuses[0].status' --output text 2>/dev/null || true)
+          [ "$S" = COMPLETE ] && break; sleep 3
+        done
+        echo "BUILD image signature: $S"
+      - (cd app/summary && zip -qr /tmp/summary.zip handler.py prompt.txt)
+      - V=$(aws s3api put-object --bucket $BUCKET --key unsigned/$TAG.zip --body /tmp/summary.zip --query VersionId --output text)
+      - J=$(aws signer start-signing-job --profile-name $FUNCTION_PROFILE --source "s3={bucketName=$BUCKET,key=unsigned/$TAG.zip,version=$V}" --destination "s3={bucketName=$BUCKET,prefix=signed/$TAG-}" --query jobId --output text)
+      - aws signer wait successful-signing-job --job-id $J
+      - K=$(aws signer describe-signing-job --job-id $J --query signedObject.s3.key --output text)
+      - aws lambda update-function-code --function-name $FUNCTION --s3-bucket $BUCKET --s3-key $K --query LastUpdateStatus --output text >/dev/null
+      - echo "BUILD function signed and released from $K"

@@ -21,6 +21,15 @@ jobs:
           - aws-trk1-network-security/AWS-TRK1.05-ai-api-protection
           - aws-trk2-devops-devsecops/AWS-TRK2.01-secure-cicd-pipeline
           - aws-trk2-devops-devsecops/AWS-TRK2.02-secure-iac-guard
+          - aws-trk2-devops-devsecops/AWS-TRK2.03-canary-deployments
+          - aws-trk2-devops-devsecops/AWS-TRK2.04-application-platform
+          - aws-trk2-devops-devsecops/AWS-TRK2.05-genaiops
+          - aws-trk2-devops-devsecops/AWS-TRK2.DR-D-cost-efficient-platform
+          - aws-trk2-devops-devsecops/AWS-TRK2.06-supply-chain
+          - aws-trk2-devops-devsecops/AWS-TRK2.07-observability
+          - aws-trk2-devops-devsecops/AWS-TRK2.08-self-healing-ops
+          - aws-trk2-devops-devsecops/AWS-TRK2.09-disaster-recovery
+          - aws-trk2-devops-devsecops/AWS-TRK2.DR-E-production-ai-assistant
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

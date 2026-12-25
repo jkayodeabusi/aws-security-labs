@@ -59,4 +59,5 @@ resource "aws_s3_object" "rules" {
   source       = "${path.module}/../rules/halcyon.guard"
   etag         = filemd5("${path.module}/../rules/halcyon.guard")
   content_type = "text/plain"
+  depends_on   = [aws_s3_bucket_versioning.rules] # otherwise the first upload can land before versioning is on, with no version ID
 }

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claims assistant</title>
+<script>
+(function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})
+('cwr','{{RUM_ID}}','1.0.0','{{AWS_REGION}}','https://client.rum.us-east-1.amazonaws.com/1.x/cwr.js',{sessionSampleRate:1,identityPoolId:'{{RUM_POOL}}',endpoint:'https://dataplane.rum.{{AWS_REGION}}.amazonaws.com',telemetries:['performance','errors','http'],allowCookies:true,enableXRay:true});
+</script>
+<style>body{font:17px system-ui;max-width:640px;margin:48px auto;padding:0 20px;color:#1d2b2f}input,button{font:inherit;padding:10px 12px;border:1px solid #9aa8ab;border-radius:8px;width:100%;box-sizing:border-box;margin:6px 0}button{background:#1f6f63;color:#fff;border:0;cursor:pointer}#a{background:#f1efe8;border-radius:8px;padding:16px;min-height:56px;margin-top:12px;white-space:pre-wrap}</style></head>
+<body><h1>Claims assistant</h1><label>Policy<input id="p" value="HM-1001"></label><label>Question<input id="q" value="Is hail damage to the car covered, and what is the deductible?"></label><button id="b">Ask</button><div id="a"></div>
+<script>
+b.onclick=async()=>{a.textContent='Thinking…';b.disabled=true;const t=performance.now();
+try{const r=await(await fetch(location.pathname.replace(/\/?$/,'/')+'ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({policy:p.value,question:q.value})})).json();
+a.textContent=`${r.answer}\n\n${((performance.now()-t)/1000).toFixed(1)} seconds`}catch(e){a.textContent='No answer: '+e}b.disabled=false}
+</script></body></html>

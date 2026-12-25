@@ -1,0 +1,3 @@
+allowed_cidr = "203.0.113.7/32" # your own public address
+# enable_aurora_global = true
+# enable_drs = true
